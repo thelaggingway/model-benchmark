@@ -67,6 +67,9 @@ class RunResult:
     finished_at: str
     results: list[TaskResult] = field(default_factory=list)
     harness: str = "api"
+    access_type: str = "api_direct"       # subscription | api_direct | api_gateway
+    provider_route: str = ""              # e.g. anthropic-direct, openai-direct, bifrost/neuralwatt
+    run_timezone: str = "Asia/Kolkata (+05:30)"
     session_metrics: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
@@ -74,6 +77,9 @@ class RunResult:
             "model_id": self.model_id,
             "model_name": self.model_name,
             "harness": self.harness,
+            "access_type": self.access_type,
+            "provider_route": self.provider_route,
+            "run_timezone": self.run_timezone,
             "started_at": self.started_at,
             "finished_at": self.finished_at,
             "results": [r.to_dict() for r in self.results],

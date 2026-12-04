@@ -243,6 +243,8 @@ def cmd_grade(args) -> int:
             manual_tokens=manual_tokens,
             manual_cost=args.cost,
             manual_wall=args.wall_sec,
+            access_type=args.access_type,
+            provider_route=args.route or "",
         )
     finally:
         if judge_client is not None:
@@ -360,6 +362,8 @@ def main(argv=None) -> int:
     p.add_argument("--tokens-out", type=int, help="manual output tokens override")
     p.add_argument("--cost", type=float, help="manual USD cost override")
     p.add_argument("--wall-sec", type=float, help="manual wall-clock seconds override")
+    p.add_argument("--access-type", default="subscription", choices=["subscription", "api_direct", "api_gateway"], help="billing/access mode")
+    p.add_argument("--route", help="provider route (e.g. anthropic-direct, openai-direct, bifrost/neuralwatt)")
     p.set_defaults(func=cmd_grade)
 
     p = sub.add_parser("report", help="Generate LEADERBOARD.md and analytics.json from results/*.json")

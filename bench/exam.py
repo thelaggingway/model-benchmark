@@ -26,6 +26,7 @@ from .runner import RunResult, TaskResult
 from .schema import Task
 from .scorers.base import score_response, ScoreResult
 from .scorers.judge import judge_calibration
+from .scorers.quality import score_output_quality
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 EXAM_KEYS_DIR = PROJECT_ROOT / ".exam-keys"
@@ -182,6 +183,8 @@ def grade_exam(
     manual_tokens: tuple[int, int] | None = None,
     manual_cost: float | None = None,
     manual_wall: float | None = None,
+    access_type: str = "subscription",
+    provider_route: str = "",
 ) -> RunResult:
     """Grade a completed exam directory and attach harness session-log telemetry."""
     exam_dir = exam_dir.resolve()
@@ -266,6 +269,10 @@ def grade_exam(
         if score.hallucination and task.scoring.hallucination_fails:
             passed = False
 
+        q_score, q_notes = score_output_quality(task, response_text, score, workdir=ws_dir)
+        score.details["quality_score"] = q_score
+        score.details["quality_notes"] = q_notes
+
         # Put any integer remainder on the first task so sums equal exact session totals.
         rem_in = (effective_in - per_task_in * n_slots) if idx == 0 else 0
         rem_out = (metrics.output_tokens - per_task_out * n_slots) if idx == 0 else 0
@@ -301,6 +308,9 @@ def grade_exam(
         model_id=resolved_model_id,
         model_name=detected_model,
         harness=harness,
+        access_type=access_type,
+        provider_route=provider_route,
+        run_timezone="Asia/Kolkata (+05:30)",
         started_at=metrics.started_at or key_data.get("prepared_at", ""),
         finished_at=metrics.finished_at or datetime.now(timezone.utc).isoformat(),
         results=results,

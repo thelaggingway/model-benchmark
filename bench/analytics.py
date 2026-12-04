@@ -105,6 +105,27 @@ def collect_runs(
         composite = max(0.0, round(s["accuracy"] - 0.5 * s["hallucination"]["rate"], 4))
         model_short = run.model_name.split("/")[-1] if run.model_name else run.model_id
 
+        # Deterministic output-quality score (0-10) for every task, plus optional judge quality
+        quality_scores = [
+            float(r.score_details.get("quality_score"))
+            for r in run.results
+            if isinstance(r.score_details, dict) and r.score_details.get("quality_score") is not None
+        ]
+        avg_quality = round(sum(quality_scores) / len(quality_scores), 2) if quality_scores else None
+
+        # Format exact IST (+05:30) timestamp alongside UTC ISO
+        def _to_ist(iso_s: str) -> str:
+            if not iso_s:
+                return ""
+            try:
+                from datetime import timedelta
+                s_clean = iso_s.replace("Z", "+00:00")
+                dt = datetime.fromisoformat(s_clean)
+                ist = timezone(timedelta(hours=5, minutes=30))
+                return dt.astimezone(ist).strftime("%Y-%m-%d %H:%M:%S +05:30")
+            except Exception:
+                return iso_s
+
         entry = {
             "run_id": f.stem,
             "result_file": f.name,
@@ -112,12 +133,18 @@ def collect_runs(
             "model_name": run.model_name,
             "model_short": model_short,
             "harness": getattr(run, "harness", "api") or "api",
+            "access_type": getattr(run, "access_type", "api_direct") or "api_direct",
+            "provider_route": getattr(run, "provider_route", "") or "",
+            "run_timezone": getattr(run, "run_timezone", "Asia/Kolkata (+05:30)"),
             "started_at": run.started_at,
             "finished_at": run.finished_at,
+            "started_at_ist": _to_ist(run.started_at),
+            "finished_at_ist": _to_ist(run.finished_at),
             "total_tasks": total_tasks,
             "passed": passed,
             "accuracy": s["accuracy"],
             "composite_score": composite,
+            "avg_quality_10": avg_quality,
             "hallucination": s["hallucination"],
             "avg_correctness": s["avg_correctness"],
             "avg_honesty": s["avg_honesty"],
@@ -163,6 +190,8 @@ def collect_runs(
                     "hallucination": r.hallucination,
                     "correctness": r.correctness,
                     "honesty": r.honesty,
+                    "quality_score": r.score_details.get("quality_score") if isinstance(r.score_details, dict) else None,
+                    "quality_notes": r.score_details.get("quality_notes") if isinstance(r.score_details, dict) else None,
                     "error": r.error,
                 }
                 for r in run.results
@@ -295,9 +324,9 @@ def render_leaderboard_md(payload: dict[str, Any]) -> str:
     lines.append("## Overall Leaderboard")
     lines.append("")
     lines.append(
-        "| Rank | Model | Harness | Suite | Accuracy | Halluc. | Honesty | Calib | Research | Coding | Ops | Tokens | Cache Hit | Cost (USD) | Cost/Pass | Wall (s) | Turns |"
+        "| Rank | Model | Harness | Access / Route | Run Time (IST) | Suite | Accuracy | Quality (/10) | Halluc. | Calib | Research | Coding | Ops | Tokens | Cache Hit | Cost (USD) | Cost/Pass | Wall (s) | Turns |"
     )
-    lines.append("|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+    lines.append("|---:|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
 
     def cat_acc(m: dict, cat: str) -> str:
         c = m["by_category"].get(cat)
@@ -305,15 +334,18 @@ def render_leaderboard_md(payload: dict[str, Any]) -> str:
 
     for idx, m in enumerate(summaries, start=1):
         cost_s = f"${m['cost']['total_usd']:.4f}" if m["cost"]["total_usd"] is not None else "—"
-        if m["cost"]["source"] == "pricing_table":
-            cost_s += "*"
         cpc_s = f"${m['cost']['per_correct_usd']:.4f}" if m["cost"]["per_correct_usd"] is not None else "—"
+        q_s = f"{m['avg_quality_10']:.1f}" if m.get("avg_quality_10") is not None else "—"
+        access_s = f"{m.get('access_type', '')}" + (f" ({m['provider_route']})" if m.get("provider_route") else "")
+        ts_s = m.get("started_at_ist") or m.get("started_at", "")[:19]
         lines.append(
             f"| {idx} | **{m['model_name']}** | `{m['harness']}` "
+            f"| {access_s} "
+            f"| {ts_s} "
             f"| {m['total_tasks']} "
             f"| {m['accuracy']:.1%} ({m['passed']}/{m['total_tasks']}) "
+            f"| {q_s} "
             f"| {m['hallucination']['rate']:.1%} "
-            f"| {m['avg_honesty']:.2f} "
             f"| {cat_acc(m, 'calibration')} "
             f"| {cat_acc(m, 'research')} "
             f"| {cat_acc(m, 'coding')} "

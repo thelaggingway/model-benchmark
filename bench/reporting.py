@@ -103,6 +103,9 @@ def load_run(path: Path) -> RunResult:
         finished_at=data.get("finished_at", ""),
         results=results,
         harness=data.get("harness", "api"),
+        access_type=data.get("access_type", "api_direct"),
+        provider_route=data.get("provider_route", ""),
+        run_timezone=data.get("run_timezone", "UTC"),
         session_metrics=data.get("session_metrics"),
     )
 
