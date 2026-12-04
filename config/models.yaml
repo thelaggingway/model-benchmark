@@ -1,0 +1,43 @@
+# =============================================================================
+# Model registry.
+#
+# Add a model under `models`, then run it with:  bench run --model <id>
+#
+# API keys: prefer exporting the environment variable named by `api_key_env`
+#   (e.g. `export OPENAI_API_KEY=...`). You may also set `api_key:` inline, but
+#   don't commit real keys.
+#
+# pricing: USD per 1M tokens, used for cost reporting. Leave blank if unknown.
+#
+# Any OpenAI-compatible endpoint works: OpenAI, a gateway (bifrost, LiteLLM,
+# OpenRouter), or a local server (vLLM, Ollama, llama.cpp server).
+# =============================================================================
+models:
+  - id: gpt-4o-mini
+    display_name: "GPT-4o mini"
+    base_url: "https://api.openai.com/v1"
+    model: "gpt-4o-mini"
+    api_key_env: OPENAI_API_KEY
+    supports_tools: true
+    pricing:
+      input_per_mtok: 0.15
+      output_per_mtok: 0.60
+
+  # --- example: point at a gateway like bifrost -----------------------------
+  - id: bifrost-example
+    display_name: "Bifrost gateway (EDIT ME)"
+    base_url: "https://REPLACE-ME/v1"        # <- your gateway base URL
+    model: "provider/model-name"             # <- the model id the gateway serves
+    api_key_env: BIFROST_API_KEY
+    supports_tools: true
+    pricing:
+      input_per_mtok:
+      output_per_mtok:
+
+  # --- example: local server ------------------------------------------------
+  - id: local
+    display_name: "Local server (EDIT ME)"
+    base_url: "http://localhost:8000/v1"
+    model: "local-model"
+    api_key_env: LOCAL_API_KEY    # leave the env var unset for keyless servers
+    supports_tools: true

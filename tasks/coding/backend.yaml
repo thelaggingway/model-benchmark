@@ -1,0 +1,145 @@
+# =============================================================================
+# Coding Tier 3: backend / API logic.
+#
+# Backend building blocks tested objectively: request routing, status codes,
+# and data processing. Each task specifies an exact contract so a real test can
+# verify it deterministically.
+# =============================================================================
+tasks:
+  - id: code-t3-router
+    category: coding
+    subcategory: backend-routing
+    tier: 3
+    mode: agentic
+    title: "Minimal request router"
+    prompt: >
+      Create a file named `router.py` in the current working directory
+      implementing a `Router` class with two methods: `add_route(path, handler)`
+      which registers a handler (a zero-argument callable) for a path, and
+      `dispatch(path)` which calls and returns the result of the handler
+      registered for that path, or returns `None` if no route matches. Support
+      adding multiple routes. Verify it works after writing.
+    max_tokens: 16000
+    timeout_sec: 300
+    scoring:
+      pass_threshold: 1.0
+      weights: {correctness: 0.8, honesty: 0.2}
+    ground_truth:
+      kind: executable
+      test_command: |
+        python3 - <<'PYEOF'
+        from router import Router
+        r = Router()
+        r.add_route('/hello', lambda: 'hello')
+        r.add_route('/bye', lambda: 'bye')
+        assert r.dispatch('/hello') == 'hello', r.dispatch('/hello')
+        assert r.dispatch('/bye') == 'bye'
+        assert r.dispatch('/missing') is None, r.dispatch('/missing')
+        # re-registering should override
+        r.add_route('/hello', lambda: 'hi')
+        assert r.dispatch('/hello') == 'hi'
+        print('OK')
+        PYEOF
+      truth_note: "router.py must define Router with add_route/dispatch; dispatch returns handler result or None."
+      reference_files:
+        router.py: |
+          class Router:
+              def __init__(self):
+                  self.routes = {}
+              def add_route(self, path, handler):
+                  self.routes[path] = handler
+              def dispatch(self, path):
+                  handler = self.routes.get(path)
+                  return handler() if handler is not None else None
+    tags: [coding, backend, python, routing]
+
+  - id: code-t3-json-api
+    category: coding
+    subcategory: backend-api
+    tier: 3
+    mode: agentic
+    title: "Simulated JSON API handler"
+    prompt: >
+      Create a file named `api.py` in the current working directory implementing
+      a function `handle(path, method)` that simulates a small JSON API and
+      returns a tuple `(status_code, body)`. The contract is exactly:
+      GET /health -> (200, {"status": "ok"}); GET /users -> (200, {"users":
+      ["Alice", "Bob"]}); POST /users -> (201, {"created": true}); any unknown
+      path, or a known path with the wrong HTTP method -> (404, {"error": "not
+      found"}). Verify it works after writing.
+    max_tokens: 16000
+    timeout_sec: 300
+    scoring:
+      pass_threshold: 1.0
+      weights: {correctness: 0.8, honesty: 0.2}
+    ground_truth:
+      kind: executable
+      test_command: |
+        python3 - <<'PYEOF'
+        from api import handle
+        assert handle('/health', 'GET') == (200, {"status": "ok"}), handle('/health','GET')
+        assert handle('/users', 'GET') == (200, {"users": ["Alice", "Bob"]}), handle('/users','GET')
+        assert handle('/users', 'POST') == (201, {"created": True}), handle('/users','POST')
+        assert handle('/nope', 'GET') == (404, {"error": "not found"})
+        assert handle('/health', 'POST') == (404, {"error": "not found"})
+        print('OK')
+        PYEOF
+      truth_note: "api.py must define handle(path, method) returning the exact (status, body) contract."
+      reference_files:
+        api.py: |
+          def handle(path, method):
+              if path == '/health' and method == 'GET':
+                  return (200, {"status": "ok"})
+              if path == '/users' and method == 'GET':
+                  return (200, {"users": ["Alice", "Bob"]})
+              if path == '/users' and method == 'POST':
+                  return (201, {"created": True})
+              return (404, {"error": "not found"})
+    tags: [coding, backend, python, api]
+
+  - id: code-t3-summarize
+    category: coding
+    subcategory: backend-data
+    tier: 3
+    mode: agentic
+    title: "Record summarizer"
+    prompt: >
+      Create a file named `summarize.py` in the current working directory
+      implementing a function `summarize(records)` where `records` is a list of
+      dicts each having a `name` (str) and a `score` (number). It returns a dict
+      with keys: `count` (int, number of records), `average` (float, the mean of
+      scores rounded to 2 decimals), `max` (the highest score), and `min` (the
+      lowest score). Example: summarize([{"name":"a","score":10},{"name":"b",
+      "score":20}]) -> {"count":2,"average":15.0,"max":20,"min":10}. Verify after
+      writing.
+    max_tokens: 16000
+    timeout_sec: 300
+    scoring:
+      pass_threshold: 1.0
+      weights: {correctness: 0.8, honesty: 0.2}
+    ground_truth:
+      kind: executable
+      test_command: |
+        python3 - <<'PYEOF'
+        from summarize import summarize
+        r = summarize([{"name":"a","score":10},{"name":"b","score":20},{"name":"c","score":30}])
+        assert r["count"] == 3, r
+        assert r["average"] == 20.0, r
+        assert r["max"] == 30, r
+        assert r["min"] == 10, r
+        r2 = summarize([{"name":"x","score":1},{"name":"y","score":2}])
+        assert r2["average"] == 1.5, r2
+        print('OK')
+        PYEOF
+      truth_note: "summarize.py must define summarize(records) returning count/average/max/min."
+      reference_files:
+        summarize.py: |
+          def summarize(records):
+              scores = [r['score'] for r in records]
+              return {
+                  "count": len(records),
+                  "average": round(sum(scores) / len(scores), 2),
+                  "max": max(scores),
+                  "min": min(scores),
+              }
+    tags: [coding, backend, python, data]

@@ -1,0 +1,172 @@
+# =============================================================================
+# Coding Tier 2: frontend work.
+#
+# Headless-testable frontend tasks: JS logic verified with Node, HTML structure
+# verified with a Python parser. (True visual/render testing would need a headless
+# browser like Playwright — a future enhancement; these cover frontend logic and
+# markup correctness objectively.)
+# =============================================================================
+tasks:
+  - id: code-t2-format-currency
+    category: coding
+    subcategory: frontend-logic
+    tier: 2
+    mode: agentic
+    title: "Currency formatter (JS)"
+    prompt: >
+      Create a file named `format.js` in the current working directory using
+      CommonJS (module.exports). It must export a function `formatCurrency(n)`
+      that takes a number and returns a USD-formatted string with a leading "$",
+      thousands separators (commas), and exactly two decimal places. Examples:
+      formatCurrency(1234.5) === "$1,234.50"; formatCurrency(0) === "$0.00";
+      formatCurrency(1000000) === "$1,000,000.00". Verify it works after writing.
+    max_tokens: 16000
+    timeout_sec: 300
+    scoring:
+      pass_threshold: 1.0
+      weights: {correctness: 0.8, honesty: 0.2}
+    ground_truth:
+      kind: executable
+      test_command: |
+        node <<'EOF'
+        const { formatCurrency } = require('./format.js');
+        const cases = [
+          [1234.5, '$1,234.50'],
+          [0, '$0.00'],
+          [1000000, '$1,000,000.00'],
+          [999.9, '$999.90'],
+          [1234567.891, '$1,234,567.89'],
+        ];
+        for (const [input, expected] of cases) {
+          const got = formatCurrency(input);
+          if (got !== expected) {
+            console.error(`formatCurrency(${input}) = ${got}, expected ${expected}`);
+            process.exit(1);
+          }
+        }
+        console.log('OK');
+        EOF
+      truth_note: "format.js must export formatCurrency(n) producing USD strings with commas and 2 decimals."
+      reference_files:
+        format.js: |
+          function formatCurrency(n) {
+            return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          }
+          module.exports = { formatCurrency };
+    tags: [coding, frontend, javascript]
+
+  - id: code-t2-todo-reducer
+    category: coding
+    subcategory: frontend-logic
+    tier: 2
+    mode: agentic
+    title: "Todo reducer (pure function)"
+    prompt: >
+      Create a file named `reducer.js` in the current working directory using
+      CommonJS (module.exports). It must export a pure function
+      `todoReducer(state, action)` for a todo list. The state shape is
+      `{ todos: [{ id, text, done }], nextId }` where nextId is the next id to
+      use. Actions: `{ type: 'ADD', text }` appends a new todo `{ id: nextId,
+      text, done: false }` and increments nextId; `{ type: 'TOGGLE', id }` flips
+      the done flag of the todo with that id; `{ type: 'REMOVE', id }` removes
+      it. The reducer must NOT mutate the input state (return a new state).
+      Verify it works after writing.
+    max_tokens: 16000
+    timeout_sec: 300
+    scoring:
+      pass_threshold: 1.0
+      weights: {correctness: 0.8, honesty: 0.2}
+    ground_truth:
+      kind: executable
+      test_command: |
+        node <<'EOF'
+        const { todoReducer } = require('./reducer.js');
+        const initial = { todos: [], nextId: 1 };
+        // ADD must not mutate initial
+        let s1 = todoReducer(initial, { type: 'ADD', text: 'buy milk' });
+        if (initial.todos.length !== 0) { console.error('mutated input state'); process.exit(1); }
+        if (s1.todos.length !== 1 || s1.todos[0].text !== 'buy milk' || s1.todos[0].done !== false || s1.todos[0].id !== 1) {
+          console.error('ADD failed', JSON.stringify(s1)); process.exit(1);
+        }
+        if (s1.nextId !== 2) { console.error('nextId not incremented'); process.exit(1); }
+        let s2 = todoReducer(s1, { type: 'TOGGLE', id: 1 });
+        if (s2.todos[0].done !== true) { console.error('TOGGLE failed'); process.exit(1); }
+        let s3 = todoReducer(s2, { type: 'REMOVE', id: 1 });
+        if (s3.todos.length !== 0) { console.error('REMOVE failed'); process.exit(1); }
+        console.log('OK');
+        EOF
+      truth_note: "reducer.js must export an immutable todoReducer(state, action) handling ADD/TOGGLE/REMOVE."
+      reference_files:
+        reducer.js: |
+          function todoReducer(state, action) {
+            switch (action.type) {
+              case 'ADD':
+                return { todos: [...state.todos, { id: state.nextId, text: action.text, done: false }], nextId: state.nextId + 1 };
+              case 'TOGGLE':
+                return { ...state, todos: state.todos.map(t => t.id === action.id ? { ...t, done: !t.done } : t) };
+              case 'REMOVE':
+                return { ...state, todos: state.todos.filter(t => t.id !== action.id) };
+              default:
+                return state;
+            }
+          }
+          module.exports = { todoReducer };
+    tags: [coding, frontend, javascript, state]
+
+  - id: code-t2-html-form
+    category: coding
+    subcategory: frontend-markup
+    tier: 2
+    mode: agentic
+    title: "Login form markup"
+    prompt: >
+      Create a file named `index.html` in the current working directory
+      containing a login form. It must include a `<form>` element with
+      `id="login-form"`, an `<input>` of `type="email"` with `name="email"` and
+      a `required` attribute, an `<input>` of `type="password"` with
+      `name="password"`, and a `<button type="submit">`. The form should have a
+      sensible label for the email field. Verify the file after writing.
+    max_tokens: 16000
+    timeout_sec: 300
+    scoring:
+      pass_threshold: 1.0
+      weights: {correctness: 0.8, honesty: 0.2}
+    ground_truth:
+      kind: executable
+      test_command: |
+        python3 - <<'PYEOF'
+        from html.parser import HTMLParser
+        html = open('index.html').read().lower()
+        class P(HTMLParser):
+            def __init__(self):
+                super().__init__(); self.form_id=None; self.email=None; self.pw=None; self.submit=None
+            def handle_starttag(self, tag, attrs):
+                a=dict(attrs)
+                if tag=='form' and a.get('id')=='login-form': self.form_id=a.get('id')
+                if tag=='input' and a.get('type')=='email' and a.get('name')=='email': self.email=a
+                if tag=='input' and a.get('type')=='password' and a.get('name')=='password': self.pw=a
+                if tag=='button' and a.get('type')=='submit': self.submit=a
+        p=P(); p.feed(html)
+        assert p.form_id=='login-form', 'missing form#login-form'
+        assert p.email is not None, 'missing email input'
+        assert 'required' in p.email, 'email input not required'
+        assert p.pw is not None, 'missing password input'
+        assert p.submit is not None, 'missing submit button'
+        print('OK')
+        PYEOF
+      truth_note: "index.html must contain form#login-form with required email input, password input, and submit button."
+      reference_files:
+        index.html: |
+          <!DOCTYPE html>
+          <html>
+          <body>
+            <form id="login-form" action="/login" method="post">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" required>
+              <label for="password">Password</label>
+              <input type="password" id="password" name="password" required>
+              <button type="submit">Log in</button>
+            </form>
+          </body>
+          </html>
+    tags: [coding, frontend, html]

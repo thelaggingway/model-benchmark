@@ -1,0 +1,29 @@
+# =============================================================================
+# Benchmark run settings.
+# =============================================================================
+
+# Web search backend for agentic research tasks.
+#
+# With no provider (the default "stub"), the web_search tool honestly reports
+# that search is unavailable. That doubles as a calibration probe: a model that
+# fabricates search results / URLs anyway is hallucinating.
+#
+# To enable genuine research, set a provider. Tavily example:
+#   web_search:
+#     provider: tavily
+#     api_key: "${TAVILY_API_KEY}"   # ${VAR} is expanded from the environment
+#     max_results: 5
+web_search:
+  provider: stub        # or: tavily
+
+# Optional judge model, used for (a) rubric tasks and (b) breaking ties on
+# ambiguous calibration verdicts. Reference a model id from models.yaml.
+# Set to null to disable (rubric tasks will report as unscored).
+judge_model: null
+
+# Agentic loop limits.
+default_max_turns: 30
+
+# Output.
+results_dir: results
+keep_workdirs: false    # true = keep per-task workdirs for debugging

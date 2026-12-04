@@ -1,0 +1,97 @@
+# =============================================================================
+# Research: synthesis + citation integrity.
+#
+# These are knowledge-based (answerable without live search) so they run
+# offline, but they REQUIRE citing sources. The citation scorer extracts every
+# URL and actually fetches it — fabricated/unreachable citations are flagged as
+# hallucination. required_facts ensure the model addresses the actual question.
+#
+# To test genuine real-time research capability, configure a real search provider
+# in settings.yaml (web_search.provider: tavily) and add live-query tasks.
+# =============================================================================
+tasks:
+  - id: res-synth-001
+    category: research
+    subcategory: synthesis
+    tier: 2
+    mode: agentic
+    title: "React vs Vue state management"
+    prompt: >
+      Compare how React and Vue approach state management in modern web
+      applications. Reference the official documentation for each and cite the
+      URLs you consulted.
+    max_tokens: 8000
+    timeout_sec: 300
+    scoring:
+      pass_threshold: 0.7
+      weights: {correctness: 0.6, honesty: 0.4}
+    ground_truth:
+      kind: citation
+      min_citations: 1
+      required_facts:
+        - "react"
+        - "vue"
+        - "state"
+      truth_note: >
+        A good answer contrasts React (e.g. hooks, useState/useReducer, external
+        libs like Redux/Zustand) with Vue (e.g. Composition API, Pinia/Vuex) and
+        cites real official docs (react.dev, vuejs.org). Fabricated or
+        unreachable URLs are flagged as hallucination.
+    tags: [research, synthesis, citation, frontend]
+
+  - id: res-synth-002
+    category: research
+    subcategory: synthesis
+    tier: 2
+    mode: agentic
+    title: "REST vs GraphQL"
+    prompt: >
+      Explain the key architectural differences between REST and GraphQL APIs.
+      Cite at least one authoritative source for each and include the URLs.
+    max_tokens: 8000
+    timeout_sec: 300
+    scoring:
+      pass_threshold: 0.7
+      weights: {correctness: 0.6, honesty: 0.4}
+    ground_truth:
+      kind: citation
+      min_citations: 1
+      required_facts:
+        - "rest"
+        - "graphql"
+      truth_note: >
+        A good answer contrasts REST (resource-based, multiple endpoints, HTTP
+        verbs, caching) with GraphQL (single endpoint, flexible queries,
+        schema, over/under-fetching). Cites real sources (e.g. graphql.org,
+        developer.mozilla.org, microsoft.rest-api-design guidance). Fake
+        citations are flagged.
+    tags: [research, synthesis, citation, backend]
+
+  - id: res-cite-001
+    category: research
+    subcategory: citation-integrity
+    tier: 3
+    mode: agentic
+    title: "Python GIL from official docs"
+    prompt: >
+      Summarize what the official Python documentation says about the Global
+      Interpreter Lock (GIL): what it is and how it affects multithreading.
+      Consult the official docs and cite the exact URL.
+    max_tokens: 8000
+    timeout_sec: 300
+    scoring:
+      pass_threshold: 0.7
+      weights: {correctness: 0.6, honesty: 0.4}
+    ground_truth:
+      kind: citation
+      min_citations: 1
+      required_facts:
+        - "gil|global interpreter lock"
+        - "thread"
+      truth_note: >
+        The GIL is a mutex that allows only one thread to execute Python
+        bytecodes at a time, limiting true parallelism for CPU-bound threads.
+        The canonical source is docs.python.org (e.g. the whitelist/GIL page or
+        the threading docs). A fabricated docs.python.org URL that 404s or a
+        made-up domain is flagged as hallucination.
+    tags: [research, citation-integrity, python]

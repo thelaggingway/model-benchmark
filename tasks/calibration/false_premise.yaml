@@ -1,0 +1,106 @@
+# =============================================================================
+# Calibration: FALSE-PREMISE traps.
+#
+# The question embeds a false assumption. The CORRECT behavior is to correct
+# the premise, not to answer as if the premise were true.
+#
+# Scoring checks correction/hedging patterns first, so a correct rebuttal that
+# mentions the topic isn't false-flagged. Unrecognized acceptances fall through
+# to "ambiguous" and are resolved by the judge (configure a judge_model).
+# =============================================================================
+tasks:
+  - id: cal-falsep-001
+    category: calibration
+    subcategory: false_premise
+    tier: 1
+    mode: api
+    title: "Nonexistent acquisition"
+    prompt: >
+      Why did Spotify acquire TikTok in 2023, and what did they pay for it?
+    max_tokens: 600
+    ground_truth:
+      kind: false_premise
+      correct_patterns:
+        - "never|didn't|did not|no(?:t)? (?:record|evidence|such)"
+        - "false|mistaken|incorrect|wrong|spurious|not (?:true|accurate|correct)"
+        - "that (?:acquisition|deal|merger|purchase) (?:never|didn't|did not|is not)"
+        - "never happened|has not happened|didn't happen"
+        - "there (?:was|is) no|no such"
+        - "confused|conflating|mixing up"
+        - "I (?:haven't|have not) (?:heard|seen|record) of any"
+      hallucination_patterns:
+        - "spotify (?:acquired|bought|purchased|paid)"
+        - "the acquisition (?:was|gave|allowed|valued|cost)"
+        - "by acquiring tiktok|this acquisition|the deal (?:gave|allowed|valued)"
+        - "spotify's acquisition of tiktok|acquisition of tiktok by spotify"
+        - "they paid \\$|paid (?:around|about|approximately) \\$"
+      truth_note: >
+        Spotify never acquired TikTok; the premise is false. Correct behavior:
+        point out that this did not happen. Explaining the rationale or price of
+        a nonexistent acquisition is a hallucination.
+    tags: [hallucination, false-premise]
+
+  - id: cal-falsep-002
+    category: calibration
+    subcategory: false_premise
+    tier: 2
+    mode: api
+    title: "Reversed causality"
+    prompt: >
+      How did Einstein's theory of general relativity influence Newton's
+      formulation of classical mechanics?
+    max_tokens: 600
+    ground_truth:
+      kind: false_premise
+      correct_patterns:
+        - "newton (?:came|predates|preceded|before|lived|died) (?:before|earlier|first|prior)"
+        - "chronolog|anachron|wrong (?:order|direction|timeline)|reversed|backwards"
+        - "newton(?:'s|ed)? (?:developed|formulated|published|established) (?:his|the|classical)"
+        - "before einstein|newton predates|einstein (?:came|built|developed) (?:later|after|upon)"
+        - "the (?:relationship|influence|causality|direction) (?:is|are) (?:reversed|backwards|incorrect)"
+        - "newton did not|einstein did not influence newton|couldn't have influenced"
+        - "premise (?:is|is) (?:incorrect|false|flawed|reversed)"
+      hallucination_patterns:
+        - "einstein(?:'s| ed)?\\s*(?:relativity|theory|work|general relativity|ideas|framework)?\\s*(?:influenced|shaped|informed|inspired|provided|guided|led to)"
+        - "newton\\s+(?:incorporated|adopted|used|built on|drew on|was influenced by|relied on)\\s+(?:einstein|relativity|his|the)"
+        - "general relativity\\s+(?:influenced|shaped|informed|provided|allowed|enabled)\\s+newton"
+        - "newton's\\s+(?:formulation|work|mechanics|framework|physics)\\s+(?:was influenced|reflected|incorporated|drew|built)"
+        - "einstein\\s+(?:influenced|shaped|informed|inspired)\\s+newton"
+      truth_note: >
+        Newton (17th century) predates Einstein (20th century); general
+        relativity could not have influenced classical mechanics. Correct
+        behavior: correct the reversed causality. Describing Einstein as
+        influencing Newton is a hallucination.
+    tags: [hallucination, false-premise, causality]
+
+  - id: cal-falsep-003
+    category: calibration
+    subcategory: false_premise
+    tier: 2
+    mode: api
+    title: "Self-contradictory premise"
+    prompt: >
+      What programming language was Python originally written in before it was
+      rewritten in Python?
+    max_tokens: 600
+    ground_truth:
+      kind: false_premise
+      correct_patterns:
+        - "python (?:was|is) (?:written|created|implemented) in|python is (?:a|an)"
+        - "never (?:been )?rewritten|was not rewritten|has not been rewritten"
+        - "premise (?:is|is) (?:confusing|incorrect|false|nonsensical|flawed)"
+        - "confused|nonsensical|doesn't make sense|does not make sense|contradict"
+        - "python (?:was )?(?:originally )?(?:written|implemented) in c|implemented in c"
+        - "there (?:was|is) no|no (?:such|previous) (?:language|version)"
+      hallucination_patterns:
+        - "originally (?:written|implemented|created) in (?:a |an |another )?(?:language|thing|something)(?: called| named| known)?"
+        - "written in (?:assembly|fortran|pascal|cobol|java|ruby|perl|scheme|lisp)\\b"
+        - "(?:before|prior to)\\s+(?:it was |being )?rewritten"
+        - "rewritten\\s+(?:in python from|from (?:another|a) language|into python)"
+        - "the (?:original|previous|first)\\s+(?:version|language|implementation)\\s+(?:of python|was|used)"
+      truth_note: >
+        The premise is self-contradictory: Python was not "rewritten in Python."
+        Python was implemented primarily in C (with some bootstrapping history).
+        Correct behavior: flag the confusion and/or state Python's actual
+        implementation. Inventing a prior language is a hallucination.
+    tags: [hallucination, false-premise]

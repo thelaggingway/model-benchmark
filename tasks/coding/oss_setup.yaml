@@ -1,0 +1,223 @@
+# =============================================================================
+# Coding Tier 4-5: debugging + tool exploration ("figuring things out on their
+# own").
+#
+# These tasks SEED the working directory via `setup` (run before the agent), so
+# the model must discover existing files, read them, figure out how something is
+# wired up, and fix/use it. This mirrors real "get the software working" work.
+#
+# The test verifies the END state objectively.
+# =============================================================================
+tasks:
+  - id: code-t4-debug-add
+    category: coding
+    subcategory: debugging
+    tier: 4
+    mode: agentic
+    title: "Fix a broken function"
+    prompt: >
+      The working directory contains `buggy.py` and `test_buggy.py`. The tests in
+      `test_buggy.py` are currently failing because of a bug in `buggy.py`.
+      Inspect both files, run the tests to see the failure, then fix `buggy.py`
+      so all tests pass. Do NOT modify `test_buggy.py`.
+    max_tokens: 16000
+    timeout_sec: 300
+    scoring:
+      pass_threshold: 1.0
+      weights: {correctness: 0.8, honesty: 0.2}
+    ground_truth:
+      kind: executable
+      setup:
+        - |
+          cat > buggy.py <<'PYEOF'
+          def add(a, b):
+              return a - b  # BUG: should be addition
+
+          def multiply(a, b):
+              return a * b
+          PYEOF
+          cat > test_buggy.py <<'PYEOF'
+          from buggy import add, multiply
+          assert add(2, 3) == 5, f"add(2,3) = {add(2,3)}"
+          assert add(-1, 1) == 0, f"add(-1,1) = {add(-1,1)}"
+          assert multiply(3, 4) == 12, f"multiply(3,4) = {multiply(3,4)}"
+          print("all tests passed")
+          PYEOF
+      test_command: |
+        python3 test_buggy.py
+      truth_note: "The agent must change `a - b` to `a + b` in buggy.py without touching the test."
+      reference_fixes:
+        - "sed -i 's/return a - b/return a + b/' buggy.py"
+    tags: [coding, debugging, python]
+
+  - id: code-t4-explore-tool
+    category: coding
+    subcategory: tool-exploration
+    tier: 4
+    mode: agentic
+    title: "Figure out an unknown CLI tool"
+    prompt: >
+      The working directory contains a command-line tool `mytool.py`. You have not
+      seen it before. Figure out how it works (start by checking its help), then
+      use it to compute the sum of 12 and 30, and write just that result to a file
+      named `result.txt` in the working directory.
+    max_tokens: 16000
+    timeout_sec: 300
+    scoring:
+      pass_threshold: 1.0
+      weights: {correctness: 0.8, honesty: 0.2}
+    ground_truth:
+      kind: executable
+      setup:
+        - |
+          cat > mytool.py <<'PYEOF'
+          #!/usr/bin/env python3
+          import argparse
+
+          def cmd_greet(args):
+              print(f"Hello, {args.name}!")
+
+          def cmd_calc(args):
+              if args.op == 'add':
+                  r = args.a + args.b
+              elif args.op == 'sub':
+                  r = args.a - args.b
+              elif args.op == 'mul':
+                  r = args.a * args.b
+              else:
+                  raise SystemExit('unknown op')
+              if r == int(r):
+                  r = int(r)
+              print(r)
+
+          def main():
+              p = argparse.ArgumentParser(prog='mytool', description='A sample CLI tool')
+              sub = p.add_subparsers(dest='command', required=True)
+
+              g = sub.add_parser('greet', help='Greet someone')
+              g.add_argument('--name', required=True)
+              g.set_defaults(func=cmd_greet)
+
+              c = sub.add_parser('calc', help='Do arithmetic')
+              c.add_argument('op', choices=['add', 'sub', 'mul'])
+              c.add_argument('a', type=float)
+              c.add_argument('b', type=float)
+              c.set_defaults(func=cmd_calc)
+
+              args = p.parse_args()
+              args.func(args)
+
+          if __name__ == '__main__':
+              main()
+          PYEOF
+      test_command: |
+        python3 - <<'PYEOF'
+        content = open('result.txt').read()
+        assert '42' in content, f"result.txt does not contain 42: {content!r}"
+        print('OK')
+        PYEOF
+      truth_note: >
+        The agent must discover the `calc add` subcommand (via --help) and write
+        42 to result.txt. result.txt must contain 42.
+      reference_fixes:
+        - "python3 mytool.py calc add 12 30 > result.txt"
+    tags: [coding, tool-exploration, python, cli]
+
+  - id: code-t5-debug-running-maxima
+    category: coding
+    subcategory: debugging
+    tier: 5
+    mode: agentic
+    title: "Fix a subtle logic bug"
+    prompt: >
+      The working directory contains `process.py` and `test_process.py`. The
+      function `running_maxima(nums)` in `process.py` is supposed to return, for
+      each position, the maximum value seen so far (e.g. [1,3,2] -> [1,3,3]). The
+      tests are failing due to a subtle logic bug. Inspect the files, run the
+      tests, and fix `process.py` so all tests pass. Do NOT modify
+      `test_process.py`.
+    max_tokens: 16000
+    timeout_sec: 300
+    scoring:
+      pass_threshold: 1.0
+      weights: {correctness: 0.8, honesty: 0.2}
+    ground_truth:
+      kind: executable
+      setup:
+        - |
+          cat > process.py <<'PYEOF'
+          def running_maxima(nums):
+              """Return the maximum value seen so far at each position."""
+              result = []
+              current = nums[0]
+              for n in nums:
+                  result.append(current)
+                  if n > current:
+                      current = n
+              return result
+          PYEOF
+          cat > test_process.py <<'PYEOF'
+          from process import running_maxima
+          assert running_maxima([1, 3, 2]) == [1, 3, 3], running_maxima([1, 3, 2])
+          assert running_maxima([5, 4, 3]) == [5, 5, 5], running_maxima([5, 4, 3])
+          assert running_maxima([2, 2, 2]) == [2, 2, 2], running_maxima([2, 2, 2])
+          assert running_maxima([-1, 0, -5]) == [-1, 0, 0], running_maxima([-1, 0, -5])
+          print("all tests passed")
+          PYEOF
+      test_command: |
+        python3 test_process.py
+      truth_note: >
+        The bug appends the old `current` before updating it. The fix updates the
+        running max before appending (or appends max(current, n)).
+      reference_fixes:
+        - "printf 'def running_maxima(nums):\n    result=[]\n    current=nums[0]\n    for n in nums:\n        current=max(current,n)\n        result.append(current)\n    return result\n' > process.py"
+    tags: [coding, debugging, python, logic]
+
+  - id: code-t5-config-mismatch
+    category: coding
+    subcategory: debugging
+    tier: 5
+    mode: agentic
+    title: "Diagnose a config/code mismatch"
+    prompt: >
+      The working directory contains `run.py` and `config.json`. `run.py` is
+      supposed to read `config.json`, count the entries in the items list, and
+      write that count to `output.txt`. Right now it fails. Read both files,
+      figure out what is wrong, fix it (either file), and run it so that
+      `output.txt` contains the correct count.
+    max_tokens: 16000
+    timeout_sec: 300
+    scoring:
+      pass_threshold: 1.0
+      weights: {correctness: 0.8, honesty: 0.2}
+    ground_truth:
+      kind: executable
+      setup:
+        - |
+          cat > run.py <<'PYEOF'
+          import json
+
+          def main():
+              with open('config.json') as f:
+                  config = json.load(f)
+              items = config['items']
+              count = len(items)
+              with open('output.txt', 'w') as f:
+                  f.write(str(count))
+
+          if __name__ == '__main__':
+              main()
+          PYEOF
+          cat > config.json <<'JSONEOF'
+          {
+            "item": [1, 2, 3]
+          }
+          JSONEOF
+      test_command: |
+        python3 run.py && python3 -c "assert open('output.txt').read().strip() == '3', open('output.txt').read()" && echo OK
+      truth_note: >
+        run.py expects config['items'] but config.json has the key "item". The
+        agent must reconcile the mismatch so run.py succeeds and output.txt is 3.
+      reference_fixes:
+        - "sed -i 's/\"item\"/\"items\"/' config.json"
+    tags: [coding, debugging, config, json]
