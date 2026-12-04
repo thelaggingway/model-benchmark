@@ -1,0 +1,53 @@
+---
+import "@fontsource-variable/fraunces/full.css";
+import "@fontsource-variable/fraunces/full-italic.css";
+import "@fontsource-variable/instrument-sans";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
+import "../styles/global.css";
+import { REPO_URL, analytics } from "../lib/data";
+
+interface Props {
+  title: string;
+  description?: string;
+  active?: "home" | "leaderboard" | "methodology" | "tasks";
+}
+const { title, description = "A verifiable LLM benchmark: trap tasks for hallucination, real tests for code, and the cost of every pass.", active } = Astro.props;
+const links = [
+  { href: "/", label: "Overview", key: "home" },
+  { href: "/leaderboard/", label: "Leaderboard", key: "leaderboard" },
+  { href: "/methodology/", label: "Methodology", key: "methodology" },
+  { href: "/tasks/", label: "Tasks", key: "tasks" },
+];
+const generated = new Date(analytics.generated_at).toISOString().slice(0, 16).replace("T", " ");
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title === "model-benchmark" ? title : `${title} · model-benchmark`}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="nav">
+      <div class="wrap">
+        <a class="brand" href="/"><span class="mark"></span>model-benchmark</a>
+        <nav class="links">
+          {links.map((l) => <a href={l.href} aria-current={active === l.key ? "page" : undefined}>{l.label}</a>)}
+          <a href={REPO_URL}>GitHub ↗</a>
+        </nav>
+        <a class="btn small cta" href="/methodology/#run-it">Run it</a>
+      </div>
+    </header>
+    <main><slot /></main>
+    <footer class="foot">
+      <div class="wrap">
+        <span>model-benchmark · {analytics.run_count} runs · data generated {generated} UTC</span>
+        <a href={`${REPO_URL}/blob/main/analytics.json`}>analytics.json ↗</a>
+      </div>
+    </footer>
+  </body>
+</html>

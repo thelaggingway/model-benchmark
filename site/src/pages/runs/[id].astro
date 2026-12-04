@@ -1,0 +1,109 @@
+---
+import Base from "../../layouts/Base.astro";
+import SectionTag from "../../components/SectionTag.astro";
+import { runs, rawResult, sessionMetrics, taskById, CATEGORIES, pct, usd, int, secs, compact, runLabel, harnessLabel, accessLabel, routeLabel, categoryLabel } from "../../lib/data";
+
+export function getStaticPaths() {
+  return runs.map((r, i) => ({ params: { id: r.run_id }, props: { run: r, rank: i + 1 } }));
+}
+const { run: r, rank } = Astro.props as { run: any; rank: number };
+const sm = sessionMetrics(r.run_id);
+const tk = r.tokens;
+const segs = [
+  { label: "input", v: tk.input, c: "var(--color-accent)" },
+  { label: "cache read", v: tk.cache_read, c: "var(--color-taupe)" },
+  { label: "cache write", v: tk.cache_write, c: "var(--color-amber)" },
+  { label: "output", v: tk.output, c: "var(--color-flag)" },
+].filter((s) => s.v > 0);
+const segTotal = segs.reduce((a, s) => a + s.v, 0);
+const tiers = Object.entries(r.by_tier);
+const price = r.cost.tokenwatch_match;
+const p = (x: number) => Number(x.toPrecision(4)); // pricing.json carries float noise like 0.09999999999999999
+---
+<Base title={runLabel(r)} active="leaderboard">
+  <section class="wrap page-head">
+    <SectionTag index={`#${String(rank).padStart(2, "0")}`} label="Run deep-dive" />
+    <h1>{runLabel(r)}</h1>
+    <ul class="pills">
+      <li>Harness · {harnessLabel(r.harness)}</li><li>{accessLabel(r.access_type)}</li>{r.provider_route && <li>{routeLabel(r.provider_route)}</li>}
+      <li>{r.started_at_ist}</li><li>Priced via {r.cost.source === "tokenwatch" ? "TokenWatch" : "harness"}</li>
+    </ul>
+    <div class="grid cols-6">
+      <div class="card stat"><span class="label">Accuracy</span><span class="val">{pct(r.accuracy, 1)}</span><span class="delta">{r.passed}/{r.total_tasks} passed</span></div>
+      <div class="card stat"><span class="label">Quality</span><span class="val">{r.avg_quality_10?.toFixed(1) ?? "—"}</span><span class="delta">out of 10</span></div>
+      <div class="card stat"><span class="label">Halluc.</span><span class="val">{pct(r.hallucination.rate, 1)}</span><span class="delta">{r.hallucination.count} flagged</span></div>
+      <div class="card stat"><span class="label">Cost</span><span class="val">{usd(r.cost.total_usd, 3)}</span><span class="delta">{usd(r.cost.per_correct_usd)} / pass</span></div>
+      <div class="card stat"><span class="label">Tokens</span><span class="val">{compact(tk.total)}</span><span class="delta">{pct(tk.cache_hit_rate)} cache hit</span></div>
+      <div class="card stat"><span class="label">Wall</span><span class="val">{secs(r.time.total_wall_sec)}</span><span class="delta">{r.agent_efficiency.turns} turns · {r.agent_efficiency.tool_calls} tools</span></div>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <SectionTag index="01" label="Accuracy by category" />
+    <div class="bars">
+      {CATEGORIES.map((c) => {
+        const s = r.by_category[c];
+        if (!s) return null;
+        return <div class="bar-row"><span>{categoryLabel(c)}</span><div class="track"><div class:list={["fill", { flag: s.passed < s.count }]} style={`width:${s.accuracy * 100}%`}></div></div><span class="v">{s.passed}/{s.count}</span></div>;
+      })}
+      {tiers.map(([t, s]: [string, any]) => (
+        <div class="bar-row"><span class="soft">Tier {t}</span><div class="track"><div class:list={["fill", { flag: s.passed < s.count }]} style={`width:${s.accuracy * 100}%`}></div></div><span class="v">{s.passed}/{s.count}</span></div>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <SectionTag index="02" label="Token breakdown" />
+    <h2>{int(tk.total)} tokens, <em>{pct(tk.cache_hit_rate)}</em> from cache.</h2>
+    <div class="stack">{segs.map((s) => <span style={`width:${(100 * s.v) / segTotal}%;background:${s.c}`} title={`${s.label}: ${int(s.v)}`}></span>)}</div>
+    <div class="legend">
+      {segs.map((s) => <span><i style={`background:${s.c}`}></i>{s.label} {int(s.v)}</span>)}
+      {tk.reasoning > 0 && <span>reasoning {int(tk.reasoning)} (within output)</span>}
+    </div>
+    <p class="note">
+      {r.time.output_tok_per_sec && <>{r.time.output_tok_per_sec} output tok/s · </>}
+      {int(tk.avg_per_task)} tokens per task · priced at {price ? `${price.provider}/${price.id}: $${p(price.input_per_mtok)} in, $${p(price.cache_read_per_mtok)} cache read, $${p(price.output_per_mtok)} out per 1M` : "harness-reported cost"}
+      {sm.tool_names?.length ? <> · tools used: {sm.tool_names.join(", ")}</> : null}
+    </p>
+  </section>
+
+  <section class="wrap section">
+    <SectionTag index="03" label="Every task" />
+    <div class="table-scroll">
+      <table class="ledger">
+        <thead><tr><th>Task</th><th>Category</th><th class="num">Tier</th><th class="num">Quality</th><th class="num">Verdict</th></tr></thead>
+        <tbody>
+          {r.tasks.map((t: any) => {
+            const raw = rawResult(r.run_id, t.task_id);
+            const failed = !t.passed;
+            return (
+              <>
+                <tr>
+                  <td style="white-space:normal"><a href={`/tasks/#${t.task_id}`}>{taskById.get(t.task_id)?.title ?? t.task_id}</a> <span class="soft id">{t.task_id}</span></td>
+                  <td class="soft">{categoryLabel(t.category)}</td>
+                  <td class="num">{t.tier}</td>
+                  <td class:list={["num", { fail: failed }]}>{t.quality_score}</td>
+                  <td class="num">{t.hallucination ? <span class="badge flag"><i></i>hallucination</span> : t.passed ? <span class="badge pass"><i></i>pass</span> : <span class="badge amber"><i></i>fail</span>}</td>
+                </tr>
+                {failed && raw && (
+                  <tr class="wrapcell"><td colspan="5">
+                    <details open>
+                      <summary class="label">Why it failed</summary>
+                      {raw.score_details?.hallucination_patterns_matched && <p class="note">Fabrication patterns matched: {raw.score_details.hallucination_patterns_matched.join(", ")}</p>}
+                      {raw.score_details?.ambiguous && <p class="note">No correction or fabrication signal matched, so the answer was scored ambiguous (partial credit, not a pass).</p>}
+                      {raw.score_details?.exit_code != null && <p class="note">Test exited {raw.score_details.exit_code}:</p>}
+                      {raw.score_details?.stderr_tail && <p class="quote">{raw.score_details.stderr_tail.split("\n").slice(0, 6).join("\n")}</p>}
+                      <p class="note">{raw.response_preview.length >= 600 ? "The agent's answer (first 600 characters, as stored by the grader):" : "The agent's answer:"}</p>
+                      <p class="quote">{raw.response_preview}{raw.response_preview.length >= 600 && "…"}</p>
+                    </details>
+                  </td></tr>
+                )}
+              </>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <a class="morelink" href="/leaderboard/">← Back to the leaderboard</a>
+  </section>
+</Base>

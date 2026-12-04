@@ -1,0 +1,5 @@
+---
+interface Props { index?: string; label: string }
+const { index, label } = Astro.props;
+---
+<div class="stag">{index && <span class="idx">{index}</span>}<span>{label}</span><span class="rule"></span></div>

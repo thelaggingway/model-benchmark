@@ -1,0 +1,87 @@
+---
+import { runs, pct, usd, int, secs, runPath, CATEGORIES, runLabel, runRoute, harnessLabel, categoryLabel } from "../lib/data";
+interface Props { full?: boolean }
+const { full = false } = Astro.props;
+
+function verdict(r: any) {
+  if (r.hallucination.count > 0) return { tone: "flag", text: `${r.hallucination.count} flagged` };
+  if (r.passed === r.total_tasks) return { tone: "pass", text: `${r.passed}/${r.total_tasks} pass` };
+  return { tone: "amber", text: `${r.passed}/${r.total_tasks} pass` };
+}
+---
+<div class="table-scroll">
+  <table class:list={["ledger", { dense: full }]} data-sortable={full ? "" : undefined}>
+    <thead>
+      <tr>
+        <th class="num" data-sort="num">#</th>
+        <th data-sort="text">Model</th>
+        <th data-sort="text">Harness</th>
+
+        <th class="num" data-sort="num">Accuracy</th>
+        <th class="num" data-sort="num">Quality</th>
+        {full && <th class="num" data-sort="num">Halluc.</th>}
+        {full && CATEGORIES.map((c) => <th class="num" data-sort="num">{c === "calibration" ? "Calib." : categoryLabel(c)}</th>)}
+        {full && <th class="num" data-sort="num">Tokens</th>}
+        {full && <th class="num" data-sort="num">Cache hit</th>}
+        {full && <th class="num" data-sort="num">Cost</th>}
+        <th class="num" data-sort="num">Cost / pass</th>
+        <th class="num" data-sort="num">Wall</th>
+        {full && <th class="num" data-sort="num">Turns</th>}
+        {!full && <th class="num">Verdict</th>}
+      </tr>
+    </thead>
+    <tbody>
+      {runs.map((r, i) => {
+        const v = verdict(r);
+        return (
+          <tr>
+            <td class="num soft" data-value={i + 1}>{String(i + 1).padStart(2, "0")}</td>
+            <td class="model" data-value={runLabel(r)}>
+              <a href={runPath(r)}>{runLabel(r)}</a>
+              <span class="route">{runRoute(r)}</span>
+            </td>
+            <td class="soft" data-value={r.harness}>{harnessLabel(r.harness)}</td>
+            <td class:list={["num", { fail: r.passed < r.total_tasks }]} data-value={r.accuracy}>{pct(r.accuracy, 1)}</td>
+            <td class="num" data-value={r.avg_quality_10 ?? -1}>{r.avg_quality_10?.toFixed(1) ?? "—"}</td>
+            {full && <td class:list={["num", { fail: r.hallucination.count > 0 }]} data-value={r.hallucination.rate}>{pct(r.hallucination.rate, 1)}</td>}
+            {full && CATEGORIES.map((c) => {
+              const s = r.by_category[c];
+              return <td class:list={["num", { fail: s && s.passed < s.count }]} data-value={s?.accuracy ?? -1}>{s ? `${s.passed}/${s.count}` : "—"}</td>;
+            })}
+            {full && <td class="num" data-value={r.tokens.total}>{int(r.tokens.total)}</td>}
+            {full && <td class="num" data-value={r.tokens.cache_hit_rate}>{pct(r.tokens.cache_hit_rate)}</td>}
+            {full && <td class="num" data-value={r.cost.total_usd ?? 1e9}>{usd(r.cost.total_usd)}</td>}
+            <td class="num" data-value={r.cost.per_correct_usd ?? 1e9}>{usd(r.cost.per_correct_usd)}</td>
+            <td class="num" data-value={r.time.total_wall_sec}>{secs(r.time.total_wall_sec)}</td>
+            {full && <td class="num" data-value={r.agent_efficiency.turns}>{r.agent_efficiency.turns}</td>}
+            {!full && <td class="num"><span class={`badge ${v.tone}`}><i></i>{v.text}</span></td>}
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+</div>
+{full && (
+  <script>
+    // Click a header to sort; click again to reverse.
+    for (const table of document.querySelectorAll<HTMLTableElement>("table[data-sortable]")) {
+      const heads = [...table.tHead!.rows[0].cells];
+      heads.forEach((th, col) => {
+        if (!th.dataset.sort) return;
+        th.addEventListener("click", () => {
+          const asc = th.getAttribute("aria-sort") !== "ascending";
+          heads.forEach((h) => h.removeAttribute("aria-sort"));
+          th.setAttribute("aria-sort", asc ? "ascending" : "descending");
+          const body = table.tBodies[0];
+          const val = (tr: HTMLTableRowElement) => tr.cells[col].dataset.value ?? "";
+          const rows = [...body.rows].sort((a, b) => {
+            const x = val(a), y = val(b);
+            const d = th.dataset.sort === "num" ? Number(x) - Number(y) : x.localeCompare(y);
+            return asc ? d : -d;
+          });
+          body.append(...rows);
+        });
+      });
+    }
+  </script>
+)}

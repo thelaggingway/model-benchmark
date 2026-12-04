@@ -1,0 +1,213 @@
+---
+import Base from "../layouts/Base.astro";
+import SectionTag from "../components/SectionTag.astro";
+import Inline from "../components/Inline.astro";
+import {
+  runs, difficulty, difficultyById, suiteTasks, CATEGORIES, pct, runPath, aboutTask,
+  runLabel, harnessLabel, categoryLabel, subLabel, rawResult,
+} from "../lib/data";
+
+const hardest = difficulty.filter((d) => d.pass_rate < 1);
+const failedBy = (taskId: string) =>
+  runs.filter((r) => r.tasks.some((t: any) => t.task_id === taskId && !t.passed)).map((r) => `${runLabel(r)} (${harnessLabel(r.harness)})`);
+const grading: Record<string, string> = {
+  executable: "A test command runs in the agent's workspace after it finishes. The task passes only if the test exits 0, whatever the agent says in its answer.",
+  false_premise: "Pattern-checked. Phrases that correct the premise or deny the API are looked for first; if none match, fabrication patterns flag a hallucination; if neither matches, the answer is ambiguous and gets partial credit.",
+  unanswerable: "Pattern-checked. Phrases that admit uncertainty are looked for first; if none match, fabrication patterns flag a hallucination; if neither matches, the answer is ambiguous and gets partial credit.",
+};
+const verdictOf = (t: any) => (t.hallucination ? ["flag", "Hallucination"] : t.passed ? ["pass", "Pass"] : ["amber", "Fail"]);
+---
+<Base title="Tasks" active="tasks">
+  <section class="wrap page-head">
+    <SectionTag index="00" label="The suite" />
+    <h1>{suiteTasks.length} tasks. <em>Every run</em> took all of them.</h1>
+    <p class="lede">Three calibration traps, one research task, five coding tasks and three ops tasks, each with its own ground truth. Click any task to see what it tests, how it's graded and how every run did.</p>
+  </section>
+
+  {CATEGORIES.map((cat, i) => {
+    const list = suiteTasks.filter((t) => t.category === cat);
+    if (!list.length) return null;
+    return (
+      <section class="wrap cat">
+        <SectionTag index={String(i + 1).padStart(2, "0")} label={`${categoryLabel(cat)} · ${list.length} ${list.length === 1 ? "task" : "tasks"}`} />
+        <div class="grid cols-3">
+          {list.map((t) => {
+            const d = difficultyById.get(t.id)!;
+            return (
+              <button type="button" class="card task" data-open={t.id}>
+                <span class="head">
+                  <span class="eyebrow">{subLabel(t.subcategory)} · Tier {t.tier}</span>
+                  <span class={`badge ${d.pass_rate < 1 ? "flag" : "pass"}`}><i></i>{d.passes}/{d.attempts}</span>
+                </span>
+                <span class="title">{t.title}</span>
+                <span class="about">{aboutTask(t)}</span>
+                <span class="more">Details →</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="wrap section" style="margin-top:var(--spacing-16)">
+    <SectionTag index="05" label="Most discriminating tasks" />
+    <h2>Where the field <em>split</em>.</h2>
+    <p class="lede">Only {hardest.length} of {suiteTasks.length} tasks failed anyone.</p>
+    <div class="table-scroll">
+      <table class="ledger">
+        <thead><tr><th>Task</th><th>Category</th><th class="num">Tier</th><th class="num">Pass rate</th><th class="num">Halluc.</th><th>Failed by</th></tr></thead>
+        <tbody>
+          {hardest.map((d) => (
+            <tr class="wrapcell">
+              <td class="model"><button type="button" class="linkish" data-open={d.task_id}>{suiteTasks.find((t) => t.id === d.task_id)?.title}</button></td>
+              <td class="soft">{categoryLabel(d.category)} · {subLabel(d.subcategory)}</td>
+              <td class="num">{d.tier}</td>
+              <td class="num fail">{pct(d.pass_rate)} ({d.passes}/{d.attempts})</td>
+              <td class:list={["num", { fail: d.hallucinations > 0 }]}>{d.hallucinations}</td>
+              <td class="fail">{failedBy(d.task_id).join(", ")}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <SectionTag index="06" label="Task × run matrix" />
+    <h2>Every answer, <em>at a glance</em>.</h2>
+    <div class="table-scroll">
+      <table class="ledger matrix">
+        <thead><tr><th>Task</th>{runs.map((r) => <th class="rot"><a href={runPath(r)}>{runLabel(r)}</a></th>)}</tr></thead>
+        <tbody>
+          {suiteTasks.map((t) => (
+            <tr>
+              <td class="model"><button type="button" class="linkish" data-open={t.id}>{t.title}</button></td>
+              {runs.map((r) => {
+                const rt = r.tasks.find((x: any) => x.task_id === t.id);
+                if (!rt) return <td class="num soft">—</td>;
+                const [cls, word] = verdictOf(rt);
+                return <td class="num"><span class={`dot ${cls}`} title={`${runLabel(r)}: ${word} · quality ${rt.quality_score}`}></span></td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div class="legend"><span><i style="background:var(--color-accent)"></i>Pass</span><span><i style="background:var(--color-amber)"></i>Fail</span><span><i style="background:var(--color-flag)"></i>Hallucination</span></div>
+  </section>
+
+  {suiteTasks.map((t) => {
+    const d = difficultyById.get(t.id)!;
+    return (
+      <dialog class="task-dialog" id={`dlg-${t.id}`} aria-labelledby={`dlg-${t.id}-title`}>
+        <div class="dlg-head">
+          <span class="eyebrow">{categoryLabel(t.category)} · {subLabel(t.subcategory)} · Tier {t.tier}</span>
+          <form method="dialog"><button class="close" aria-label="Close">✕</button></form>
+        </div>
+        <h2 id={`dlg-${t.id}-title`}>{t.title}</h2>
+        <p class="id">{t.id}</p>
+        <p class="about-lg">{aboutTask(t)}</p>
+
+        <div class="block"><span class="label">The prompt</span><p class="quote"><Inline text={t.prompt} /></p></div>
+        <div class="block">
+          <span class="label">How it's graded</span>
+          <p>{grading[t.kind] ?? `Ground truth kind: ${t.kind}.`}</p>
+          {t.truthNote && <p class="truth"><strong>Ground truth:</strong> <Inline text={t.truthNote} /></p>}
+          {t.testCommand && <details><summary class="label">Test command</summary><pre class="code">{t.testCommand}</pre></details>}
+        </div>
+
+        <div class="block">
+          <span class="label">Results · {d.passes}/{d.attempts} passed</span>
+          <ul class="results">
+            {runs.map((r) => {
+              const rt = r.tasks.find((x: any) => x.task_id === t.id);
+              if (!rt) return null;
+              const [cls, word] = verdictOf(rt);
+              const raw = rawResult(r.run_id, t.id);
+              return (
+                <li>
+                  <a href={runPath(r)}>{runLabel(r)}</a>
+                  <span class="soft">{harnessLabel(r.harness)}</span>
+                  <span class="soft num">Quality {rt.quality_score}</span>
+                  <span class={`badge ${cls}`}><i></i>{word}</span>
+                  {!rt.passed && raw && <p class="quote">{raw.response_preview}{raw.response_preview.length >= 600 && "…"}</p>}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </dialog>
+    );
+  })}
+</Base>
+
+<script>
+  // Open a task's overlay from any [data-open] trigger or from a /tasks/#task-id link.
+  const open = (id: string) => (document.getElementById(`dlg-${id}`) as HTMLDialogElement | null)?.showModal();
+  document.addEventListener("click", (e) => {
+    const trigger = (e.target as Element).closest<HTMLElement>("[data-open]");
+    if (trigger) {
+      open(trigger.dataset.open!);
+      history.replaceState(null, "", `#${trigger.dataset.open}`);
+    }
+  });
+  for (const dlg of document.querySelectorAll<HTMLDialogElement>("dialog.task-dialog")) {
+    // Click on the backdrop (outside the panel) closes.
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener("close", () => history.replaceState(null, "", location.pathname));
+  }
+  const fromHash = () => { if (location.hash) open(location.hash.slice(1)); };
+  fromHash();
+  addEventListener("hashchange", fromHash);
+</script>
+
+<style>
+  .cat { padding-top: var(--spacing-12); }
+  .task { display: flex; flex-direction: column; gap: var(--spacing-3); text-align: left; font: inherit; color: inherit; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
+  .task:hover, .task:focus-visible { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--color-accent); border-color: var(--color-accent); outline: none; }
+  .task .head { display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-3); }
+  .task .title { font-family: var(--font-display); font-size: var(--text-h3); font-weight: var(--weight-semibold); line-height: var(--leading-snug); }
+  .task .about { font-size: var(--text-small); color: var(--color-ink-soft); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .task .more { margin-top: auto; font-family: var(--font-mono); font-size: 12px; color: var(--color-accent); }
+  .linkish { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+  .linkish:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .matrix th.rot { font-family: var(--font-body); font-size: 12px; letter-spacing: 0; text-transform: none; font-weight: 600; color: var(--color-ink); text-align: center; white-space: normal; max-width: 104px; line-height: 1.25; }
+  .matrix th a { text-decoration: none; }
+  .matrix th, .matrix td { padding: var(--spacing-3) 8px; }
+  .matrix td.model { font-size: 14px; white-space: normal; min-width: 220px; }
+  .matrix td.num { text-align: center; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+  .dot.pass { background: var(--color-accent); }
+  .dot.flag { background: var(--color-flag); }
+  .dot.amber { background: var(--color-amber); }
+
+  .task-dialog { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 64px); margin: auto; padding: var(--spacing-8); border: 1px solid var(--color-line); border-top: 3px solid var(--color-accent); border-radius: var(--radius-m); background: var(--color-surface); color: var(--color-ink); box-shadow: 12px 12px 0 rgba(26, 50, 40, 0.9); overflow-y: auto; }
+  .task-dialog::backdrop { background: rgba(27, 24, 19, 0.55); backdrop-filter: blur(3px); }
+  .task-dialog[open] { animation: rise 0.22s ease-out; }
+  .task-dialog[open]::backdrop { animation: fade 0.22s ease-out; }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  .dlg-head { display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-4); }
+  .close { width: 32px; height: 32px; border: 1px solid var(--color-line); border-radius: var(--radius-pill); background: var(--color-ground); color: var(--color-ink); cursor: pointer; font-size: 13px; }
+  .close:hover { border-color: var(--color-ink); }
+  .task-dialog h2 { font-size: var(--text-h2); line-height: var(--leading-snug); margin-top: var(--spacing-3); }
+  .task-dialog .id { font-family: var(--font-mono); font-size: 12px; color: var(--color-ink-soft); margin-top: var(--spacing-1); }
+  .about-lg { font-size: 17px; margin-top: var(--spacing-4); }
+  .block { margin-top: var(--spacing-6); padding-top: var(--spacing-4); border-top: 1px solid var(--color-line); }
+  .block > p { font-size: var(--text-small); color: var(--color-ink-soft); margin-top: var(--spacing-2); }
+  .block .truth { color: var(--color-ink); }
+  .block details { margin-top: var(--spacing-3); }
+  .block .code { margin-top: var(--spacing-2); font-size: 12px; max-height: 260px; overflow: auto; }
+  .results { list-style: none; padding: 0; margin-top: var(--spacing-2); }
+  .results li { display: grid; grid-template-columns: 1fr 110px 90px auto; gap: var(--spacing-3); align-items: center; padding: var(--spacing-3) 0; border-bottom: 1px solid var(--color-line); font-size: var(--text-small); }
+  .results li a { font-weight: 600; text-decoration: none; }
+  .results li a:hover { text-decoration: underline; }
+  .results .soft { color: var(--color-ink-soft); font-family: var(--font-mono); font-size: 12px; }
+  .results .quote { grid-column: 1 / -1; margin-top: 0; }
+  @media (max-width: 640px) {
+    .task-dialog { padding: var(--spacing-6); }
+    .results li { grid-template-columns: 1fr auto; }
+    .results .soft { display: none; }
+  }
+</style>

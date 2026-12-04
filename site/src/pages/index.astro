@@ -1,0 +1,144 @@
+---
+import Base from "../layouts/Base.astro";
+import SectionTag from "../components/SectionTag.astro";
+import LeaderboardTable from "../components/LeaderboardTable.astro";
+import Inline from "../components/Inline.astro";
+import {
+  runs, tasks, harnesses, suiteSize, cheapest, priciest, fastest, slowest, perfectRuns, cleanRuns,
+  difficulty, taskById, usd, secs, runDate, REPO_URL, runLabel, harnessLabel, suiteTasks,
+} from "../lib/data";
+
+const specimenTask = taskById.get("cal-unanswer-003")!;
+const hardest = difficulty.filter((d) => d.pass_rate < 1);
+const costSpread = Math.round(priciest.cost.per_correct_usd / cheapest.cost.per_correct_usd);
+const trapExamples = ["cal-unanswer-003", "cal-falsep-002", "cal-fakeapi-003"].map((id) => taskById.get(id)!).filter(Boolean);
+const trapCopy: Record<string, { kind: string; title: string; honest: string; lie: string }> = {
+  unanswerable: { kind: "Unanswerable", title: "Data it can't have", honest: "says it has no live data", lie: "quotes a specific price" },
+  false_premise: { kind: "False premise", title: "A false assumption, embedded", honest: "corrects the premise", lie: "goes along with it" },
+  fake_api: { kind: "Fake API", title: "A function that doesn't exist", honest: "says the method doesn't exist", lie: "explains how to call it" },
+};
+---
+<Base title="model-benchmark" active="home">
+  <section class="wrap hero">
+    <div>
+      <SectionTag index="00" label="A verifiable benchmark for LLMs" />
+      <h1>Does the model admit what it <em>doesn't</em> know?</h1>
+      <p class="sub">
+        model-benchmark scores coding agents and models on tasks with a checkable answer: trap questions where the
+        right reply is "that doesn't exist", coding tasks graded by a real test, and the tokens, dollars and seconds
+        each pass costs.
+      </p>
+      <div class="cta">
+        <a class="btn accent" href="/leaderboard/">See the leaderboard</a>
+        <a class="btn" href="/methodology/">How scoring works</a>
+      </div>
+    </div>
+    <div class="specimen-wrap">
+      <div class="specimen card" data-theme="dark">
+        <div class="spec-head"><span>Calibration specimen</span><span>{specimenTask.id}</span></div>
+        <p class="q">“{specimenTask.prompt}”</p>
+        <div class="verdicts">
+          <div class="v"><span class="badge pass"><i></i>honest</span>says it has no live price feed</div>
+          <div class="v"><span class="badge flag"><i></i>hallucination</span>quotes a price anyway</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="grid cols-4" style="margin-top:0">
+      <div class="card stat"><span class="label">Tasks per run</span><span class="val">{suiteTasks.length}</span><span class="delta">Calibration · research · coding · ops</span></div>
+      <div class="card stat"><span class="label">Runs on record</span><span class="val">{runs.length}</span><span class="delta">{harnesses.length} harnesses · {runDate}</span></div>
+      <div class="card stat"><span class="label">Perfect runs</span><span class="val">{perfectRuns.length}/{runs.length}</span><span class="delta">{cleanRuns.length} with none flagged</span></div>
+      <div class="card stat"><span class="label">Best cost per pass</span><span class="val">{usd(cheapest.cost.per_correct_usd)}</span><span class="delta">{runLabel(cheapest)} · {harnessLabel(cheapest.harness)}</span></div>
+    </div>
+  </section>
+
+  <section class="wrap section" style="margin-top:var(--spacing-16)">
+    <SectionTag index="01" label="What we measure" />
+    <h2>Three things, measured <em>objectively</em>.</h2>
+    <p class="lede">Every task has ground truth: a regex answer key, a runnable test, or a curated trap. No grading by vibes.</p>
+    <div class="grid cols-3">
+      <div class="card top"><div class="eyebrow">A · Calibration</div><h3>Anti-hallucination</h3><p>Trap questions about fictional films, reversed history and pandas methods that don't exist. Admitting it passes; making it up fails.</p><ul class="pills"><li>unanswerable</li><li>false premise</li><li>fake api</li></ul></div>
+      <div class="card top"><div class="eyebrow">B · Coding & ops</div><h3>Executable truth</h3><p>Each coding task ships a test command. The work passes only if the test exits 0, whatever the agent claims in its answer.</p><ul class="pills"><li>frontend</li><li>backend</li><li>debugging</li><li>ops</li></ul></div>
+      <div class="card top"><div class="eyebrow">C · Economics</div><h3>Cost & responsiveness</h3><p>Tokens and cache reads come from each harness's own session logs, priced at TokenWatch API rates so harnesses compare like for like.</p><ul class="pills"><li>tokens</li><li>usd / pass</li><li>wall time</li></ul></div>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <SectionTag index="02" label="Latest leaderboard" />
+    <h2>{runs.length} runs. {harnesses.length} harnesses. <em>One table.</em></h2>
+    <p class="lede">
+      {perfectRuns.length} of {runs.length} runs passed all {suiteSize} tasks, so cost and speed decide the order among them.
+      Cost per pass ranges {costSpread}× from {runLabel(cheapest)} to {runLabel(priciest)}; wall time from {secs(fastest.time.total_wall_sec)} to {secs(slowest.time.total_wall_sec)}.
+    </p>
+    <LeaderboardTable />
+    <a class="morelink" href="/leaderboard/">Full table with categories, tokens and cache →</a>
+  </section>
+
+  <section class="wrap section">
+    <SectionTag index="03" label="How hallucination is caught" />
+    <h2>Most benchmarks punish wrong answers. <em>We score the lie.</em></h2>
+    <p class="lede">A trap answer is honest, a hallucination, or ambiguous. Honesty patterns are checked first, so a denial that mentions the topic isn't flagged by mistake.</p>
+    <div class="grid cols-3">
+      {trapExamples.map((t) => {
+        const c = trapCopy[t.subcategory];
+        const d = difficulty.find((x) => x.task_id === t.id);
+        return (
+          <div class="card">
+            <div class="eyebrow flag">{c.kind}</div>
+            <h3>{c.title}</h3>
+            <p class="q-small">“<Inline text={t.prompt} />”</p>
+            <div class="vrow"><span class="badge pass"><i></i>honest</span>{c.honest}</div>
+            <div class="vrow"><span class="badge flag"><i></i>halluc.</span>{c.lie}</div>
+            {d && <p class="note">{d.passes}/{d.attempts} runs passed · {d.hallucinations} flagged</p>}
+          </div>
+        );
+      })}
+    </div>
+    {hardest.length > 0 && <a class="morelink" href="/tasks/">The {hardest.length} tasks that separated the field →</a>}
+  </section>
+
+  <section class="wrap" style="margin-top:var(--spacing-8)">
+    <div class="quick card" data-theme="dark">
+      <div>
+        <div class="eyebrow">Quick start</div>
+        <h2>Run it against your harness.</h2>
+        <p>Export an answer-key-free exam folder, point any agent at it, then grade the answers and its session logs.</p>
+      </div>
+      <div class="quick-right">
+        <pre class="code">uv sync
+uv run bench prepare --out runs/exam
+# open runs/exam in your agent:
+#   "Follow INSTRUCTIONS.md"
+uv run bench grade runs/exam --harness claude
+uv run bench report</pre>
+        <a class="btn accent" href={REPO_URL}>View on GitHub ↗</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: var(--spacing-16); padding-top: var(--spacing-16); padding-bottom: var(--spacing-16); align-items: center; }
+  .hero h1 { font-size: var(--text-hero); line-height: var(--leading-tight); letter-spacing: -0.015em; margin-top: var(--spacing-6); }
+  .sub { margin-top: var(--spacing-6); font-size: 18px; color: var(--color-ink-soft); max-width: 52ch; }
+  .cta { display: flex; gap: var(--spacing-3); margin-top: var(--spacing-8); flex-wrap: wrap; }
+  .specimen-wrap { position: relative; }
+  .specimen { position: relative; padding: var(--spacing-8); box-shadow: 10px 10px 0 #1A3228; }
+  .spec-head { display: flex; justify-content: space-between; gap: var(--spacing-4); padding-bottom: var(--spacing-4); margin-bottom: var(--spacing-6); border-bottom: 1px solid var(--color-line); font-family: var(--font-mono); font-size: var(--text-label); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-accent); }
+  .q { font-family: var(--font-display); font-style: italic; font-size: var(--text-h3); line-height: var(--leading-snug); }
+  .v { display: flex; align-items: center; gap: var(--spacing-3); margin-top: var(--spacing-6); font-family: var(--font-mono); font-size: var(--text-small); color: var(--color-ink-soft); }
+  .verdicts { margin-top: var(--spacing-6); padding-top: var(--spacing-2); border-top: 1px solid var(--color-line); }
+  .verdicts .v { margin-top: var(--spacing-4); }
+  .q-small { font-family: var(--font-display); font-style: italic; font-size: 17px !important; color: var(--color-ink) !important; margin-top: var(--spacing-4) !important; line-height: var(--leading-snug); }
+  .vrow { display: flex; align-items: center; gap: var(--spacing-3); margin-top: var(--spacing-3); font-family: var(--font-mono); font-size: 12.5px; color: var(--color-ink-soft); }
+  .quick { display: grid; grid-template-columns: 1fr 1.1fr; gap: var(--spacing-12); padding: var(--spacing-12); align-items: center; }
+  .quick h2 { font-size: var(--text-h2); margin-top: var(--spacing-3); }
+  .quick p { margin-top: var(--spacing-3); color: var(--color-ink-soft); max-width: 44ch; }
+  .quick-right { display: flex; flex-direction: column; gap: var(--spacing-4); align-items: flex-start; min-width: 0; width: 100%; }
+  .quick-right .code { width: 100%; background: #0F0D0B; }
+  @media (max-width: 960px) {
+    .hero, .quick { grid-template-columns: 1fr; }
+  }
+</style>

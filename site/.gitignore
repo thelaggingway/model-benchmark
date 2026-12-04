@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.astro/
+# The root .gitignore ignores runs/ (exam folders); the per-run pages live here.
+!src/pages/runs/

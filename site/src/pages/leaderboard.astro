@@ -1,0 +1,87 @@
+---
+import Base from "../layouts/Base.astro";
+import SectionTag from "../components/SectionTag.astro";
+import LeaderboardTable from "../components/LeaderboardTable.astro";
+import { runs, agg, harnesses, suiteSize, pct, usd, int, secs, runPath, runLabel, harnessLabel, modelLabel } from "../lib/data";
+
+const pareto = agg.pareto;
+const runById = new Map(runs.map((r) => [r.run_id, r]));
+const paretoRows = [
+  { key: "quality_vs_cost", label: "Score vs cost" },
+  { key: "quality_vs_tokens", label: "Score vs tokens" },
+  { key: "quality_vs_speed", label: "Score vs wall time" },
+];
+// Cost-per-pass bars on a log scale: the spread is over 100×.
+const cpp = runs.filter((r) => r.cost.per_correct_usd != null).sort((a, b) => a.cost.per_correct_usd - b.cost.per_correct_usd);
+const lo = Math.log10(cpp[0].cost.per_correct_usd), hi = Math.log10(cpp[cpp.length - 1].cost.per_correct_usd);
+const width = (x: number) => 8 + (92 * (Math.log10(x) - lo)) / (hi - lo || 1);
+---
+<Base title="Leaderboard" active="leaderboard">
+  <section class="wrap wide page-head">
+    <SectionTag index="01" label="Overall leaderboard" />
+    <h1>{runs.length} runs, {harnesses.length} harnesses, <em>uniformly scored</em>.</h1>
+    <p class="lede">
+      Every run took the same {suiteSize}-task exam. Ranking is by composite score (accuracy minus half the hallucination rate),
+      then accuracy, hallucination rate, cost and tokens. Click a column to sort; click a model for its run deep-dive.
+    </p>
+    <LeaderboardTable full />
+    <p class="note">Costs are estimated from each harness's token counts at TokenWatch API prices (config/pricing.json), so subscription and gateway runs compare like for like. Quality is the deterministic 0–10 output score.</p>
+  </section>
+
+  <section class="wrap section">
+    <SectionTag index="02" label="Cost per passed task" />
+    <h2>Same score, <em>{Math.round(cpp[cpp.length - 1].cost.per_correct_usd / cpp[0].cost.per_correct_usd)}×</em> the price.</h2>
+    <p class="lede">Log scale. Bars in red are runs that failed at least one task.</p>
+    <div class="bars">
+      {cpp.map((r) => (
+        <div class="bar-row">
+          <a href={runPath(r)} style="text-decoration:none">{runLabel(r)}</a>
+          <div class="track"><div class:list={["fill", { flag: r.passed < r.total_tasks }]} style={`width:${width(r.cost.per_correct_usd)}%`}></div></div>
+          <span class="v">{usd(r.cost.per_correct_usd)} · {harnessLabel(r.harness)}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <SectionTag index="03" label="Aggregated by harness" />
+    <h2>The harness <em>matters</em> too.</h2>
+    <p class="lede">Averages across every run that used each harness. Token counts include cache reads, which dominate for agentic harnesses.</p>
+    <div class="table-scroll">
+      <table class="ledger">
+        <thead><tr><th>Harness</th><th class="num">Runs</th><th>Models</th><th class="num">Avg accuracy</th><th class="num">Avg halluc.</th><th class="num">Avg tokens</th><th class="num">Avg cost</th><th class="num">Avg wall</th></tr></thead>
+        <tbody>
+          {Object.entries(agg.by_harness).map(([h, s]: [string, any]) => (
+            <tr>
+              <td class="model">{harnessLabel(h)}</td>
+              <td class="num">{s.runs}</td>
+              <td class="soft" style="white-space:normal">{s.models.map(modelLabel).join(", ")}</td>
+              <td class:list={["num", { fail: s.avg_accuracy < 1 }]}>{pct(s.avg_accuracy, 1)}</td>
+              <td class:list={["num", { fail: s.avg_hallucination_rate > 0 }]}>{pct(s.avg_hallucination_rate, 1)}</td>
+              <td class="num">{int(s.avg_tokens)}</td>
+              <td class="num">{usd(s.avg_cost_usd)}</td>
+              <td class="num">{secs(s.avg_wall_sec)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <SectionTag index="04" label="Pareto frontier" />
+    <h2>Nothing beats these on <em>both</em> axes.</h2>
+    <p class="lede">A run is on the frontier when no other run scores at least as high while costing less (or using fewer tokens, or finishing sooner).</p>
+    <div class="grid cols-3">
+      {paretoRows.map((p) => (
+        <div class="card">
+          <div class="eyebrow">{p.label}</div>
+          {pareto[p.key].map((id: string) => {
+            const r = runById.get(id)!;
+            return <h3><a href={runPath(r)} style="text-decoration:none">{runLabel(r)}</a></h3><p>{harnessLabel(r.harness)} · {pct(r.composite_score, 0)} composite · {usd(r.cost.total_usd)} · {secs(r.time.total_wall_sec)}</p>;
+          })}
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>
