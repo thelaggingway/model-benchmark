@@ -60,6 +60,7 @@ def find_antigravity_sessions(cwd: Path, since_epoch: float | None = None) -> li
     home = Path.home()
     roots = [
         home / ".gemini" / "antigravity" / "brain",
+        home / ".gemini" / "antigravity-cli" / "brain",
         *(home / ".t3" / "userdata" / "providers" / "antigravity").glob("*/antigravity-acp/brain"),
     ]
     target = str(cwd.resolve())
