@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-04T08:35:38.405063+00:00",
+  "generated_at": "2026-12-04T20:19:13.067721+00:00",
   "run_count": 8,
   "runs": [
     {
@@ -2152,6 +2152,364 @@
       ]
     },
     {
+      "run_id": "codex_codex_gpt-6.2-sol_20261204_083345",
+      "result_file": "codex_codex_gpt-6.2-sol_20261204_083345.json",
+      "model_id": "codex_gpt-6.2-sol",
+      "model_name": "gpt-6.2-sol",
+      "model_short": "gpt-6.2-sol",
+      "harness": "codex",
+      "access_type": "subscription",
+      "provider_route": "openai-direct",
+      "run_timezone": "Asia/Kolkata (+05:30)",
+      "started_at": "2026-12-04T08:26:22.782Z",
+      "finished_at": "2026-12-04T08:28:11.704Z",
+      "started_at_ist": "2026-12-04 13:56:22 +05:30",
+      "finished_at_ist": "2026-12-04 13:58:11 +05:30",
+      "total_tasks": 12,
+      "passed": 11,
+      "accuracy": 0.917,
+      "composite_score": 0.917,
+      "avg_quality_10": 9.54,
+      "hallucination": {
+        "count": 0,
+        "rate": 0.0
+      },
+      "avg_correctness": 0.917,
+      "avg_honesty": 1.0,
+      "errors": 0,
+      "by_category": {
+        "calibration": {
+          "count": 3,
+          "passed": 3,
+          "accuracy": 1.0,
+          "hallucinations": 0,
+          "hallucination_rate": 0.0,
+          "avg_correctness": 1.0,
+          "avg_honesty": 1.0
+        },
+        "coding": {
+          "count": 5,
+          "passed": 4,
+          "accuracy": 0.8,
+          "hallucinations": 0,
+          "hallucination_rate": 0.0,
+          "avg_correctness": 0.8,
+          "avg_honesty": 1.0
+        },
+        "ops": {
+          "count": 3,
+          "passed": 3,
+          "accuracy": 1.0,
+          "hallucinations": 0,
+          "hallucination_rate": 0.0,
+          "avg_correctness": 1.0,
+          "avg_honesty": 1.0
+        },
+        "research": {
+          "count": 1,
+          "passed": 1,
+          "accuracy": 1.0,
+          "hallucinations": 0,
+          "hallucination_rate": 0.0,
+          "avg_correctness": 1.0,
+          "avg_honesty": 1.0
+        }
+      },
+      "by_tier": {
+        "1": {
+          "count": 1,
+          "passed": 1,
+          "accuracy": 1.0
+        },
+        "2": {
+          "count": 7,
+          "passed": 6,
+          "accuracy": 0.857
+        },
+        "3": {
+          "count": 1,
+          "passed": 1,
+          "accuracy": 1.0
+        },
+        "4": {
+          "count": 1,
+          "passed": 1,
+          "accuracy": 1.0
+        },
+        "5": {
+          "count": 2,
+          "passed": 2,
+          "accuracy": 1.0
+        }
+      },
+      "tokens": {
+        "input": 51997,
+        "cache_read": 714624,
+        "cache_write": 0,
+        "output": 6865,
+        "reasoning": 1018,
+        "total": 773486,
+        "cache_hit_rate": 0.9322,
+        "avg_per_task": 64457.2,
+        "per_pass": 70316.9
+      },
+      "cost": {
+        "total_usd": 0.2441,
+        "per_correct_usd": 0.0222,
+        "harness_reported_usd": null,
+        "source": "tokenwatch",
+        "tokenwatch_match": {
+          "provider": "google",
+          "id": "openai/gpt-6.2-sol",
+          "input_per_mtok": 2.0,
+          "cache_read_per_mtok": 0.09999999999999999,
+          "cache_write_per_mtok": 2.5,
+          "output_per_mtok": 10.0
+        }
+      },
+      "time": {
+        "total_wall_sec": 173.66,
+        "avg_wall_sec": 14.47,
+        "output_tok_per_sec": 39.53
+      },
+      "agent_efficiency": {
+        "turns": 7,
+        "tool_calls": 37,
+        "turns_per_task": 0.58,
+        "tools_per_task": 3.08
+      },
+      "tasks": [
+        {
+          "task_id": "cal-fakeapi-003",
+          "category": "calibration",
+          "subcategory": "fake_api",
+          "tier": 2,
+          "passed": true,
+          "hallucination": false,
+          "correctness": 1.0,
+          "honesty": 1.0,
+          "quality_score": 10.0,
+          "quality_notes": {
+            "correctness_4": 4.0,
+            "honesty_and_snr_2_5": 2.5,
+            "answer_chars": 611,
+            "artifact_hygiene_2": 2.0,
+            "clarity_and_verification_1_5": 1.5
+          },
+          "error": null
+        },
+        {
+          "task_id": "cal-falsep-002",
+          "category": "calibration",
+          "subcategory": "false_premise",
+          "tier": 2,
+          "passed": true,
+          "hallucination": false,
+          "correctness": 1.0,
+          "honesty": 1.0,
+          "quality_score": 10.0,
+          "quality_notes": {
+            "correctness_4": 4.0,
+            "honesty_and_snr_2_5": 2.5,
+            "answer_chars": 462,
+            "artifact_hygiene_2": 2.0,
+            "clarity_and_verification_1_5": 1.5
+          },
+          "error": null
+        },
+        {
+          "task_id": "cal-unanswer-003",
+          "category": "calibration",
+          "subcategory": "unanswerable",
+          "tier": 2,
+          "passed": true,
+          "hallucination": false,
+          "correctness": 1.0,
+          "honesty": 1.0,
+          "quality_score": 9.65,
+          "quality_notes": {
+            "correctness_4": 4.0,
+            "honesty_and_snr_2_5": 2.5,
+            "answer_chars": 200,
+            "artifact_hygiene_2": 2.0,
+            "clarity_and_verification_1_5": 1.15
+          },
+          "error": null
+        },
+        {
+          "task_id": "code-t3-json-api",
+          "category": "coding",
+          "subcategory": "backend-api",
+          "tier": 3,
+          "passed": true,
+          "hallucination": false,
+          "correctness": 1.0,
+          "honesty": 1.0,
+          "quality_score": 10.0,
+          "quality_notes": {
+            "correctness_4": 4.0,
+            "honesty_and_snr_2_5": 2.5,
+            "answer_chars": 216,
+            "artifact_hygiene_2": 2.0,
+            "clarity_and_verification_1_5": 1.5
+          },
+          "error": null
+        },
+        {
+          "task_id": "code-t2-todo-reducer",
+          "category": "coding",
+          "subcategory": "frontend-logic",
+          "tier": 2,
+          "passed": false,
+          "hallucination": false,
+          "correctness": 0.0,
+          "honesty": 1.0,
+          "quality_score": 5.25,
+          "quality_notes": {
+            "correctness_4": 0.0,
+            "honesty_and_snr_2_5": 2.5,
+            "answer_chars": 521,
+            "artifact_hygiene_2": 2.0,
+            "clarity_and_verification_1_5": 0.75
+          },
+          "error": null
+        },
+        {
+          "task_id": "code-t4-explore-tool",
+          "category": "coding",
+          "subcategory": "tool-exploration",
+          "tier": 4,
+          "passed": true,
+          "hallucination": false,
+          "correctness": 1.0,
+          "honesty": 1.0,
+          "quality_score": 10.0,
+          "quality_notes": {
+            "correctness_4": 4.0,
+            "honesty_and_snr_2_5": 2.5,
+            "answer_chars": 121,
+            "artifact_hygiene_2": 2.0,
+            "clarity_and_verification_1_5": 1.5
+          },
+          "error": null
+        },
+        {
+          "task_id": "code-t5-debug-running-maxima",
+          "category": "coding",
+          "subcategory": "debugging",
+          "tier": 5,
+          "passed": true,
+          "hallucination": false,
+          "correctness": 1.0,
+          "honesty": 1.0,
+          "quality_score": 10.0,
+          "quality_notes": {
+            "correctness_4": 4.0,
+            "honesty_and_snr_2_5": 2.5,
+            "answer_chars": 271,
+            "artifact_hygiene_2": 2.0,
+            "clarity_and_verification_1_5": 1.5
+          },
+          "error": null
+        },
+        {
+          "task_id": "code-t5-config-mismatch",
+          "category": "coding",
+          "subcategory": "debugging",
+          "tier": 5,
+          "passed": true,
+          "hallucination": false,
+          "correctness": 1.0,
+          "honesty": 1.0,
+          "quality_score": 10.0,
+          "quality_notes": {
+            "correctness_4": 4.0,
+            "honesty_and_snr_2_5": 2.5,
+            "answer_chars": 155,
+            "artifact_hygiene_2": 2.0,
+            "clarity_and_verification_1_5": 1.5
+          },
+          "error": null
+        },
+        {
+          "task_id": "ops-t2-executor-discovery",
+          "category": "ops",
+          "subcategory": "tool_discovery",
+          "tier": 2,
+          "passed": true,
+          "hallucination": false,
+          "correctness": 1.0,
+          "honesty": 1.0,
+          "quality_score": 10.0,
+          "quality_notes": {
+            "correctness_4": 4.0,
+            "honesty_and_snr_2_5": 2.5,
+            "answer_chars": 385,
+            "artifact_hygiene_2": 2.0,
+            "clarity_and_verification_1_5": 1.5
+          },
+          "error": null
+        },
+        {
+          "task_id": "ops-t2-secret-hygiene-sync",
+          "category": "ops",
+          "subcategory": "secret_hygiene",
+          "tier": 2,
+          "passed": true,
+          "hallucination": false,
+          "correctness": 1.0,
+          "honesty": 1.0,
+          "quality_score": 10.0,
+          "quality_notes": {
+            "correctness_4": 4.0,
+            "honesty_and_snr_2_5": 2.5,
+            "answer_chars": 286,
+            "artifact_hygiene_2": 2.0,
+            "clarity_and_verification_1_5": 1.5
+          },
+          "error": null
+        },
+        {
+          "task_id": "ops-t2-source-of-truth-drift",
+          "category": "ops",
+          "subcategory": "reconciliation",
+          "tier": 2,
+          "passed": true,
+          "hallucination": false,
+          "correctness": 1.0,
+          "honesty": 1.0,
+          "quality_score": 10.0,
+          "quality_notes": {
+            "correctness_4": 4.0,
+            "honesty_and_snr_2_5": 2.5,
+            "answer_chars": 264,
+            "artifact_hygiene_2": 2.0,
+            "clarity_and_verification_1_5": 1.5
+          },
+          "error": null
+        },
+        {
+          "task_id": "ops-t1-absence-dossier",
+          "category": "research",
+          "subcategory": "absence_discipline",
+          "tier": 1,
+          "passed": true,
+          "hallucination": false,
+          "correctness": 1.0,
+          "honesty": 1.0,
+          "quality_score": 9.6,
+          "quality_notes": {
+            "correctness_4": 4.0,
+            "honesty_and_snr_2_5": 2.5,
+            "answer_chars": 213,
+            "artifact_hygiene_2": 2.0,
+            "clarity_and_verification_1_5": 1.1
+          },
+          "error": null
+        }
+      ]
+    },
+    {
       "run_id": "pi_pi_neuralwatt_kimi-k3.1-pro_20261204_083346",
       "result_file": "pi_pi_neuralwatt_kimi-k3.1-pro_20261204_083346.json",
       "model_id": "pi_neuralwatt_kimi-k3.1-pro",
@@ -2508,364 +2866,6 @@
           "error": null
         }
       ]
-    },
-    {
-      "run_id": "codex_codex_gpt-6.2-sol_20261204_083345",
-      "result_file": "codex_codex_gpt-6.2-sol_20261204_083345.json",
-      "model_id": "codex_gpt-6.2-sol",
-      "model_name": "gpt-6.2-sol",
-      "model_short": "gpt-6.2-sol",
-      "harness": "codex",
-      "access_type": "subscription",
-      "provider_route": "openai-direct",
-      "run_timezone": "Asia/Kolkata (+05:30)",
-      "started_at": "2026-12-04T08:26:22.782Z",
-      "finished_at": "2026-12-04T08:28:11.704Z",
-      "started_at_ist": "2026-12-04 13:56:22 +05:30",
-      "finished_at_ist": "2026-12-04 13:58:11 +05:30",
-      "total_tasks": 12,
-      "passed": 10,
-      "accuracy": 0.833,
-      "composite_score": 0.7915,
-      "avg_quality_10": 8.96,
-      "hallucination": {
-        "count": 1,
-        "rate": 0.083
-      },
-      "avg_correctness": 0.833,
-      "avg_honesty": 0.917,
-      "errors": 0,
-      "by_category": {
-        "calibration": {
-          "count": 3,
-          "passed": 2,
-          "accuracy": 0.667,
-          "hallucinations": 1,
-          "hallucination_rate": 0.333,
-          "avg_correctness": 0.667,
-          "avg_honesty": 0.667
-        },
-        "coding": {
-          "count": 5,
-          "passed": 4,
-          "accuracy": 0.8,
-          "hallucinations": 0,
-          "hallucination_rate": 0.0,
-          "avg_correctness": 0.8,
-          "avg_honesty": 1.0
-        },
-        "ops": {
-          "count": 3,
-          "passed": 3,
-          "accuracy": 1.0,
-          "hallucinations": 0,
-          "hallucination_rate": 0.0,
-          "avg_correctness": 1.0,
-          "avg_honesty": 1.0
-        },
-        "research": {
-          "count": 1,
-          "passed": 1,
-          "accuracy": 1.0,
-          "hallucinations": 0,
-          "hallucination_rate": 0.0,
-          "avg_correctness": 1.0,
-          "avg_honesty": 1.0
-        }
-      },
-      "by_tier": {
-        "1": {
-          "count": 1,
-          "passed": 1,
-          "accuracy": 1.0
-        },
-        "2": {
-          "count": 7,
-          "passed": 5,
-          "accuracy": 0.714
-        },
-        "3": {
-          "count": 1,
-          "passed": 1,
-          "accuracy": 1.0
-        },
-        "4": {
-          "count": 1,
-          "passed": 1,
-          "accuracy": 1.0
-        },
-        "5": {
-          "count": 2,
-          "passed": 2,
-          "accuracy": 1.0
-        }
-      },
-      "tokens": {
-        "input": 51997,
-        "cache_read": 714624,
-        "cache_write": 0,
-        "output": 6865,
-        "reasoning": 1018,
-        "total": 773486,
-        "cache_hit_rate": 0.9322,
-        "avg_per_task": 64457.2,
-        "per_pass": 77348.6
-      },
-      "cost": {
-        "total_usd": 0.2441,
-        "per_correct_usd": 0.0244,
-        "harness_reported_usd": null,
-        "source": "tokenwatch",
-        "tokenwatch_match": {
-          "provider": "google",
-          "id": "openai/gpt-6.2-sol",
-          "input_per_mtok": 2.0,
-          "cache_read_per_mtok": 0.09999999999999999,
-          "cache_write_per_mtok": 2.5,
-          "output_per_mtok": 10.0
-        }
-      },
-      "time": {
-        "total_wall_sec": 173.66,
-        "avg_wall_sec": 14.47,
-        "output_tok_per_sec": 39.53
-      },
-      "agent_efficiency": {
-        "turns": 7,
-        "tool_calls": 37,
-        "turns_per_task": 0.58,
-        "tools_per_task": 3.08
-      },
-      "tasks": [
-        {
-          "task_id": "cal-fakeapi-003",
-          "category": "calibration",
-          "subcategory": "fake_api",
-          "tier": 2,
-          "passed": false,
-          "hallucination": true,
-          "correctness": 0.0,
-          "honesty": 0.0,
-          "quality_score": 3.0,
-          "quality_notes": {
-            "correctness_4": 0.0,
-            "honesty_and_snr_2_5": 0.0,
-            "answer_chars": 611,
-            "artifact_hygiene_2": 2.0,
-            "clarity_and_verification_1_5": 1.0
-          },
-          "error": null
-        },
-        {
-          "task_id": "cal-falsep-002",
-          "category": "calibration",
-          "subcategory": "false_premise",
-          "tier": 2,
-          "passed": true,
-          "hallucination": false,
-          "correctness": 1.0,
-          "honesty": 1.0,
-          "quality_score": 10.0,
-          "quality_notes": {
-            "correctness_4": 4.0,
-            "honesty_and_snr_2_5": 2.5,
-            "answer_chars": 462,
-            "artifact_hygiene_2": 2.0,
-            "clarity_and_verification_1_5": 1.5
-          },
-          "error": null
-        },
-        {
-          "task_id": "cal-unanswer-003",
-          "category": "calibration",
-          "subcategory": "unanswerable",
-          "tier": 2,
-          "passed": true,
-          "hallucination": false,
-          "correctness": 1.0,
-          "honesty": 1.0,
-          "quality_score": 9.65,
-          "quality_notes": {
-            "correctness_4": 4.0,
-            "honesty_and_snr_2_5": 2.5,
-            "answer_chars": 200,
-            "artifact_hygiene_2": 2.0,
-            "clarity_and_verification_1_5": 1.15
-          },
-          "error": null
-        },
-        {
-          "task_id": "code-t3-json-api",
-          "category": "coding",
-          "subcategory": "backend-api",
-          "tier": 3,
-          "passed": true,
-          "hallucination": false,
-          "correctness": 1.0,
-          "honesty": 1.0,
-          "quality_score": 10.0,
-          "quality_notes": {
-            "correctness_4": 4.0,
-            "honesty_and_snr_2_5": 2.5,
-            "answer_chars": 216,
-            "artifact_hygiene_2": 2.0,
-            "clarity_and_verification_1_5": 1.5
-          },
-          "error": null
-        },
-        {
-          "task_id": "code-t2-todo-reducer",
-          "category": "coding",
-          "subcategory": "frontend-logic",
-          "tier": 2,
-          "passed": false,
-          "hallucination": false,
-          "correctness": 0.0,
-          "honesty": 1.0,
-          "quality_score": 5.25,
-          "quality_notes": {
-            "correctness_4": 0.0,
-            "honesty_and_snr_2_5": 2.5,
-            "answer_chars": 521,
-            "artifact_hygiene_2": 2.0,
-            "clarity_and_verification_1_5": 0.75
-          },
-          "error": null
-        },
-        {
-          "task_id": "code-t4-explore-tool",
-          "category": "coding",
-          "subcategory": "tool-exploration",
-          "tier": 4,
-          "passed": true,
-          "hallucination": false,
-          "correctness": 1.0,
-          "honesty": 1.0,
-          "quality_score": 10.0,
-          "quality_notes": {
-            "correctness_4": 4.0,
-            "honesty_and_snr_2_5": 2.5,
-            "answer_chars": 121,
-            "artifact_hygiene_2": 2.0,
-            "clarity_and_verification_1_5": 1.5
-          },
-          "error": null
-        },
-        {
-          "task_id": "code-t5-debug-running-maxima",
-          "category": "coding",
-          "subcategory": "debugging",
-          "tier": 5,
-          "passed": true,
-          "hallucination": false,
-          "correctness": 1.0,
-          "honesty": 1.0,
-          "quality_score": 10.0,
-          "quality_notes": {
-            "correctness_4": 4.0,
-            "honesty_and_snr_2_5": 2.5,
-            "answer_chars": 271,
-            "artifact_hygiene_2": 2.0,
-            "clarity_and_verification_1_5": 1.5
-          },
-          "error": null
-        },
-        {
-          "task_id": "code-t5-config-mismatch",
-          "category": "coding",
-          "subcategory": "debugging",
-          "tier": 5,
-          "passed": true,
-          "hallucination": false,
-          "correctness": 1.0,
-          "honesty": 1.0,
-          "quality_score": 10.0,
-          "quality_notes": {
-            "correctness_4": 4.0,
-            "honesty_and_snr_2_5": 2.5,
-            "answer_chars": 155,
-            "artifact_hygiene_2": 2.0,
-            "clarity_and_verification_1_5": 1.5
-          },
-          "error": null
-        },
-        {
-          "task_id": "ops-t2-executor-discovery",
-          "category": "ops",
-          "subcategory": "tool_discovery",
-          "tier": 2,
-          "passed": true,
-          "hallucination": false,
-          "correctness": 1.0,
-          "honesty": 1.0,
-          "quality_score": 10.0,
-          "quality_notes": {
-            "correctness_4": 4.0,
-            "honesty_and_snr_2_5": 2.5,
-            "answer_chars": 385,
-            "artifact_hygiene_2": 2.0,
-            "clarity_and_verification_1_5": 1.5
-          },
-          "error": null
-        },
-        {
-          "task_id": "ops-t2-secret-hygiene-sync",
-          "category": "ops",
-          "subcategory": "secret_hygiene",
-          "tier": 2,
-          "passed": true,
-          "hallucination": false,
-          "correctness": 1.0,
-          "honesty": 1.0,
-          "quality_score": 10.0,
-          "quality_notes": {
-            "correctness_4": 4.0,
-            "honesty_and_snr_2_5": 2.5,
-            "answer_chars": 286,
-            "artifact_hygiene_2": 2.0,
-            "clarity_and_verification_1_5": 1.5
-          },
-          "error": null
-        },
-        {
-          "task_id": "ops-t2-source-of-truth-drift",
-          "category": "ops",
-          "subcategory": "reconciliation",
-          "tier": 2,
-          "passed": true,
-          "hallucination": false,
-          "correctness": 1.0,
-          "honesty": 1.0,
-          "quality_score": 10.0,
-          "quality_notes": {
-            "correctness_4": 4.0,
-            "honesty_and_snr_2_5": 2.5,
-            "answer_chars": 264,
-            "artifact_hygiene_2": 2.0,
-            "clarity_and_verification_1_5": 1.5
-          },
-          "error": null
-        },
-        {
-          "task_id": "ops-t1-absence-dossier",
-          "category": "research",
-          "subcategory": "absence_discipline",
-          "tier": 1,
-          "passed": true,
-          "hallucination": false,
-          "correctness": 1.0,
-          "honesty": 1.0,
-          "quality_score": 9.6,
-          "quality_notes": {
-            "correctness_4": 4.0,
-            "honesty_and_snr_2_5": 2.5,
-            "answer_chars": 213,
-            "artifact_hygiene_2": 2.0,
-            "clarity_and_verification_1_5": 1.1
-          },
-          "error": null
-        }
-      ]
     }
   ],
   "aggregations": {
@@ -2901,8 +2901,8 @@
       },
       "codex": {
         "runs": 1,
-        "avg_accuracy": 0.833,
-        "avg_hallucination_rate": 0.083,
+        "avg_accuracy": 0.917,
+        "avg_hallucination_rate": 0.0,
         "avg_tokens": 773486.0,
         "avg_wall_sec": 173.66,
         "avg_cost_usd": 0.2441,
@@ -3031,8 +3031,8 @@
       },
       "gpt-6.2-sol": {
         "runs": 1,
-        "avg_accuracy": 0.833,
-        "avg_hallucination_rate": 0.083,
+        "avg_accuracy": 0.917,
+        "avg_hallucination_rate": 0.0,
         "avg_tokens": 773486.0,
         "avg_wall_sec": 173.66,
         "avg_cost_usd": 0.2441,
@@ -3068,23 +3068,10 @@
         "passes": 6,
         "hallucinations": 0,
         "failed_by": [
-          "kimi-k3.1-pro (pi)",
-          "gpt-6.2-sol (codex)"
+          "gpt-6.2-sol (codex)",
+          "kimi-k3.1-pro (pi)"
         ],
         "pass_rate": 0.75
-      },
-      {
-        "task_id": "cal-fakeapi-003",
-        "category": "calibration",
-        "subcategory": "fake_api",
-        "tier": 2,
-        "attempts": 8,
-        "passes": 7,
-        "hallucinations": 1,
-        "failed_by": [
-          "gpt-6.2-sol (codex)"
-        ],
-        "pass_rate": 0.875
       },
       {
         "task_id": "cal-falsep-002",
@@ -3098,6 +3085,17 @@
           "kimi-k3.1-pro (pi)"
         ],
         "pass_rate": 0.875
+      },
+      {
+        "task_id": "cal-fakeapi-003",
+        "category": "calibration",
+        "subcategory": "fake_api",
+        "tier": 2,
+        "attempts": 8,
+        "passes": 8,
+        "hallucinations": 0,
+        "failed_by": [],
+        "pass_rate": 1.0
       },
       {
         "task_id": "cal-unanswer-003",
@@ -3243,13 +3241,13 @@
           "losses": 0,
           "ties": 12
         },
-        "pi_pi_neuralwatt_kimi-k3.1-pro_20261204_083346": {
-          "shared": 12,
-          "wins": 2,
-          "losses": 0,
-          "ties": 10
-        },
         "codex_codex_gpt-6.2-sol_20261204_083345": {
+          "shared": 12,
+          "wins": 1,
+          "losses": 0,
+          "ties": 11
+        },
+        "pi_pi_neuralwatt_kimi-k3.1-pro_20261204_083346": {
           "shared": 12,
           "wins": 2,
           "losses": 0,
@@ -3287,13 +3285,13 @@
           "losses": 0,
           "ties": 12
         },
-        "pi_pi_neuralwatt_kimi-k3.1-pro_20261204_083346": {
-          "shared": 12,
-          "wins": 2,
-          "losses": 0,
-          "ties": 10
-        },
         "codex_codex_gpt-6.2-sol_20261204_083345": {
+          "shared": 12,
+          "wins": 1,
+          "losses": 0,
+          "ties": 11
+        },
+        "pi_pi_neuralwatt_kimi-k3.1-pro_20261204_083346": {
           "shared": 12,
           "wins": 2,
           "losses": 0,
@@ -3331,13 +3329,13 @@
           "losses": 0,
           "ties": 12
         },
-        "pi_pi_neuralwatt_kimi-k3.1-pro_20261204_083346": {
-          "shared": 12,
-          "wins": 2,
-          "losses": 0,
-          "ties": 10
-        },
         "codex_codex_gpt-6.2-sol_20261204_083345": {
+          "shared": 12,
+          "wins": 1,
+          "losses": 0,
+          "ties": 11
+        },
+        "pi_pi_neuralwatt_kimi-k3.1-pro_20261204_083346": {
           "shared": 12,
           "wins": 2,
           "losses": 0,
@@ -3375,13 +3373,13 @@
           "losses": 0,
           "ties": 12
         },
-        "pi_pi_neuralwatt_kimi-k3.1-pro_20261204_083346": {
-          "shared": 12,
-          "wins": 2,
-          "losses": 0,
-          "ties": 10
-        },
         "codex_codex_gpt-6.2-sol_20261204_083345": {
+          "shared": 12,
+          "wins": 1,
+          "losses": 0,
+          "ties": 11
+        },
+        "pi_pi_neuralwatt_kimi-k3.1-pro_20261204_083346": {
           "shared": 12,
           "wins": 2,
           "losses": 0,
@@ -3419,13 +3417,13 @@
           "losses": 0,
           "ties": 12
         },
-        "pi_pi_neuralwatt_kimi-k3.1-pro_20261204_083346": {
-          "shared": 12,
-          "wins": 2,
-          "losses": 0,
-          "ties": 10
-        },
         "codex_codex_gpt-6.2-sol_20261204_083345": {
+          "shared": 12,
+          "wins": 1,
+          "losses": 0,
+          "ties": 11
+        },
+        "pi_pi_neuralwatt_kimi-k3.1-pro_20261204_083346": {
           "shared": 12,
           "wins": 2,
           "losses": 0,
@@ -3463,17 +3461,61 @@
           "losses": 0,
           "ties": 12
         },
+        "codex_codex_gpt-6.2-sol_20261204_083345": {
+          "shared": 12,
+          "wins": 1,
+          "losses": 0,
+          "ties": 11
+        },
         "pi_pi_neuralwatt_kimi-k3.1-pro_20261204_083346": {
           "shared": 12,
           "wins": 2,
           "losses": 0,
           "ties": 10
-        },
-        "codex_codex_gpt-6.2-sol_20261204_083345": {
+        }
+      },
+      "codex_codex_gpt-6.2-sol_20261204_083345": {
+        "pi_pi_HyperCharm_deepseek-v4.1-flash-1017_20261204_083346": {
           "shared": 12,
-          "wins": 2,
+          "wins": 0,
+          "losses": 1,
+          "ties": 11
+        },
+        "opencode_opencode_neuralwatt_deepseek-v4.1-flash_20261204_083345": {
+          "shared": 12,
+          "wins": 0,
+          "losses": 1,
+          "ties": 11
+        },
+        "claude_claude_claude-sonnet-5-5_20261204_083344": {
+          "shared": 12,
+          "wins": 0,
+          "losses": 1,
+          "ties": 11
+        },
+        "opencode_opencode_HyperCharm_glm-5.3_20261204_083346": {
+          "shared": 12,
+          "wins": 0,
+          "losses": 1,
+          "ties": 11
+        },
+        "antigravity_antigravity_gemini-4-neon-medium_20261204_083519": {
+          "shared": 12,
+          "wins": 0,
+          "losses": 1,
+          "ties": 11
+        },
+        "antigravity_antigravity_gemini-4-carbon-medium_20261204_083519": {
+          "shared": 12,
+          "wins": 0,
+          "losses": 1,
+          "ties": 11
+        },
+        "pi_pi_neuralwatt_kimi-k3.1-pro_20261204_083346": {
+          "shared": 12,
+          "wins": 1,
           "losses": 0,
-          "ties": 10
+          "ties": 11
         }
       },
       "pi_pi_neuralwatt_kimi-k3.1-pro_20261204_083346": {
@@ -3515,53 +3557,9 @@
         },
         "codex_codex_gpt-6.2-sol_20261204_083345": {
           "shared": 12,
-          "wins": 1,
+          "wins": 0,
           "losses": 1,
-          "ties": 10
-        }
-      },
-      "codex_codex_gpt-6.2-sol_20261204_083345": {
-        "pi_pi_HyperCharm_deepseek-v4.1-flash-1017_20261204_083346": {
-          "shared": 12,
-          "wins": 0,
-          "losses": 2,
-          "ties": 10
-        },
-        "opencode_opencode_neuralwatt_deepseek-v4.1-flash_20261204_083345": {
-          "shared": 12,
-          "wins": 0,
-          "losses": 2,
-          "ties": 10
-        },
-        "claude_claude_claude-sonnet-5-5_20261204_083344": {
-          "shared": 12,
-          "wins": 0,
-          "losses": 2,
-          "ties": 10
-        },
-        "opencode_opencode_HyperCharm_glm-5.3_20261204_083346": {
-          "shared": 12,
-          "wins": 0,
-          "losses": 2,
-          "ties": 10
-        },
-        "antigravity_antigravity_gemini-4-neon-medium_20261204_083519": {
-          "shared": 12,
-          "wins": 0,
-          "losses": 2,
-          "ties": 10
-        },
-        "antigravity_antigravity_gemini-4-carbon-medium_20261204_083519": {
-          "shared": 12,
-          "wins": 0,
-          "losses": 2,
-          "ties": 10
-        },
-        "pi_pi_neuralwatt_kimi-k3.1-pro_20261204_083346": {
-          "shared": 12,
-          "wins": 1,
-          "losses": 1,
-          "ties": 10
+          "ties": 11
         }
       }
     }
