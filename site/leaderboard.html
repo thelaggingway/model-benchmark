@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaderboard — model-benchmark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Instrument+Sans:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="index.html"><span class="mark"></span>model-benchmark</a>
+  <nav class="links">
+    <a href="index.html">Overview</a>
+    <a href="leaderboard.html" class="active">Leaderboard</a>
+    <a href="methodology.html">Methodology</a>
+    <a href="https://github.com/thelaggingway/model-benchmark">GitHub ↗</a>
+  </nav>
+  <a class="btn ghost sm" href="index.html">Overview</a>
+</header>
+
+<section class="head wrap">
+  <div class="stag"><span class="idx">01</span><span class="lbl">Overall leaderboard</span><span class="rule"></span></div>
+  <h1><span id="run-count">8</span> runs, 5 harnesses, <em>uniformly scored</em>.</h1>
+  <p class="lede">Every run executed the same 12-task suite (generated <span id="gen-date"></span>). Costs estimated via TokenWatch API pricing for apples-to-apples comparison across harnesses and access types.</p>
+</section>
+
+<section class="wrap">
+  <div class="table">
+    <div class="thead"><span>#</span><span>Model</span><span>Harness</span><span>Accuracy</span><span>Cost</span><span>Wall</span><span>Verdict</span></div>
+    <div id="lb-rows"></div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <div class="stag"><span class="idx">02</span><span class="lbl">Aggregated by harness</span><span class="rule"></span></div>
+  <div class="htable">
+    <div class="hrow head-r"><span>Harness</span><span>Runs</span><span>Avg acc</span><span>Avg halluc</span><span>Avg tokens</span><span>Avg cost</span><span>Avg wall</span></div>
+    <div id="h-rows"></div>
+  </div>
+  <p class="note">Full structured data: analytics.json · LEADERBOARD.md</p>
+</section>
+
+<section class="section wrap">
+  <div class="stag"><span class="idx">03</span><span class="lbl">Most discriminating tasks (pass rate &lt; 100%)</span><span class="rule"></span></div>
+  <div style="margin-top:var(--sp-6)">
+    <div class="tthead"><span>Task</span><span>Pass rate</span><span>Failed by</span></div>
+    <div id="d-rows"></div>
+  </div>
+</section>
+
+<section class="section wrap" id="deepdive">
+  <div class="stag"><span class="idx">04</span><span class="lbl">Run deep-dive — best run</span><span class="rule"></span></div>
+  <div class="head" style="padding:var(--sp-8) 0 var(--sp-4)">
+    <h1 id="dd-model" style="font-size:30px"></h1>
+    <div class="meta" id="dd-meta"></div>
+  </div>
+  <div class="stats c3" id="dd-stats"></div>
+  <h2 class="sm section" style="border-top:none;padding:var(--sp-8) 0 var(--sp-2);font-family:var(--font-display);font-weight:600">Accuracy by category</h2>
+  <div id="dd-cats"></div>
+  <h2 class="sm" style="padding:var(--sp-8) 0 var(--sp-2);font-family:var(--font-display);font-weight:600;font-size:30px">Token breakdown</h2>
+  <div class="stack" id="dd-stack"></div>
+  <div class="legend" id="dd-legend"></div>
+  <p class="note" id="dd-eff"></p>
+</section>
+
+<footer class="wrap"><span>model-benchmark — leaderboard</span><span>analytics.json · LEADERBOARD.md</span></footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
